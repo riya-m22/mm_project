@@ -7,6 +7,7 @@
     const tabCohort = document.getElementById('tab-cohort');
     const tabAb = document.getElementById('tab-ab');
     const cohortCountEl = document.getElementById('cohort-count');
+    const uniqueOnlyToggle = document.getElementById('unique-only-toggle');
     const abModeSelect = document.getElementById('ab-mode-select');
     const refreshBtn = document.getElementById('refresh-btn');
     const exportCsvBtn = document.getElementById('export-csv-btn');
@@ -45,12 +46,15 @@
           const makhanaCount = (s.events || []).filter((e) => e.tier === 'hero_makhana').length;
           const makhanaPct = total ? Math.round((makhanaCount / total) * 100) : 0;
           const timeStr = s.startedAt ? new Date(s.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—';
+          const visitorBadge = s._isRepeat ? 'Repeat' : 'Unique';
+          const ipShort = s.ipHash ? s.ipHash.replace('ip_', '') : '—';
           return `
             <tr>
               <td><code>${s.respondentTag || 'ANON'}</code></td>
+              <td>${visitorBadge} <small style="color:#6e5c50;">(${ipShort})</small></td>
               <td>Variant ${s.abVariant || 'A'}</td>
               <td>${s.qualityFlag || 'VALID'}</td>
-              <td>${total} picks</td>
+              <td>${total} catches</td>
               <td>${makhanaPct}%</td>
               <td>${s.pledgeStatus || 'none'}</td>
               <td>${s.tallyToken ? `<code>${s.tallyToken}</code>` : '—'}</td>
@@ -68,6 +72,7 @@
               <thead>
                 <tr>
                   <th>Tag</th>
+                  <th>Visitor / IP Hash</th>
                   <th>A/B</th>
                   <th>Quality</th>
                   <th>Choices</th>
@@ -85,7 +90,12 @@
     }
 
     async function loadAndRender() {
-      cachedSessions = await global.MomTelemetry.loadAllSessionsAsync();
+      const rawSessions = await global.MomTelemetry.loadAllSessionsAsync();
+      const annotated = global.MomTelemetry.annotateVisitors(rawSessions);
+      cachedSessions = uniqueOnlyToggle && uniqueOnlyToggle.checked
+        ? annotated.filter((s) => !s._isRepeat)
+        : annotated;
+
       cohortCountEl.textContent = String(cachedSessions.length);
 
       tabCohort.classList.toggle('active', activeScope === 'cohort');
@@ -114,6 +124,8 @@
       activeScope = 'ab';
       loadAndRender();
     });
+
+    uniqueOnlyToggle.addEventListener('change', loadAndRender);
 
     abModeSelect.addEventListener('change', async () => {
       await global.MomTelemetry.pushConfigToServer(abModeSelect.value);

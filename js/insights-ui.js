@@ -23,7 +23,7 @@
       <strong>Catch Preference:</strong> Players caught <strong>Makhana ${summary.makhanaSharePct}%</strong> of the time (${sc.mom_makhana}) vs. <strong>Chips ${summary.chipsSharePct}%</strong> (${sc.fried_chips}), averaging <strong>${summary.avgCaloriesPerSession || 0} kcal</strong> per session.<br /><br />
       <strong>Round 1 → Round 2 Shift:</strong> Round 1 Makhana share was <strong>${summary.wave1MakhanaPct}%</strong>; Round 2 moved to <strong>${summary.wave2MakhanaPct}%</strong> (${summary.waveConversionDelta >= 0 ? '+' : ''}${summary.waveConversionDelta} pts).<br /><br />
       <strong>Amul Shop Visibility Gap:</strong> <strong>${summary.amulUnawarePct}%</strong> didn't know Makhana is stocked at the Amul Shop; <strong>${summary.amulIntentPct}%</strong> pledged to check or pick it up.<br /><br />
-      <strong>Data Cleaning Log:</strong> ${summary.validCount} valid steered sessions • ${summary.spamCount} flagged as parked/inactive.
+      <strong>Data Cleaning Log:</strong> ${summary.uniqueVisitors} unique visitors (${summary.uniqueIps} unique IP hashes, ${summary.repeatCount} repeat plays) • ${summary.validCount} valid steered • ${summary.spamCount} parked/inactive.
     `;
   }
 
@@ -122,9 +122,9 @@
           <div class="kpi-sub">R1 ${summary.wave1MakhanaPct}% → R2 ${summary.wave2MakhanaPct}%</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Data Quality</div>
-          <div class="kpi-val" style="color:#059669;">${summary.validCount}/${summary.sessionCount}</div>
-          <div class="kpi-sub">Valid steered • ${summary.spamCount} parked/inactive</div>
+          <div class="kpi-label">Unique People / IPs</div>
+          <div class="kpi-val" style="color:#059669;">${summary.uniqueVisitors} <span style="font-size:0.9rem;color:#6e5c50;">(${summary.uniqueIps} IPs)</span></div>
+          <div class="kpi-sub">${summary.sessionCount} plays • ${summary.validCount} valid • ${summary.repeatCount} repeat</div>
         </div>
       </div>
 

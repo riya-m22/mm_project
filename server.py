@@ -8,6 +8,7 @@ Serves:
 """
 
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import hashlib
 import json
 import os
 import pathlib
@@ -133,8 +134,11 @@ class CampaignHandler(SimpleHTTPRequestHandler):
             if not isinstance(body, dict) or not body.get("sessionId"):
                 self._send_json({"error": "Invalid session payload"}, status=400)
                 return
+            client_ip = self.headers.get("X-Forwarded-For", "").split(",")[0].strip() or self.client_address[0]
+            digest = hashlib.sha256(f"makhana-pgp42-anon:{client_ip}".encode("utf-8")).hexdigest()[:12]
+            body["ipHash"] = f"ip_{digest}"
             ok = upsert_session(body)
-            self._send_json({"ok": ok})
+            self._send_json({"ok": ok, "ipHash": body["ipHash"]})
             return
         if path == "/api/config":
             body = self._read_json_body()

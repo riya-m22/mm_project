@@ -733,6 +733,25 @@ body {
   border-radius: 8px;
 }
 
+.unique-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fffbeb;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold-deep);
+  cursor: pointer;
+}
+
+.unique-toggle input {
+  accent-color: #d97706;
+  cursor: pointer;
+}
+
 .end-actions {
   width: 100%;
   display: flex;

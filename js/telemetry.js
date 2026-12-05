@@ -3,11 +3,26 @@
 
   const STORAGE_KEY = 'mom_makhana_campaign_sessions_v2';
   const AB_MODE_KEY = 'mom_makhana_ab_mode_v1';
+  const DEVICE_ID_KEY = 'mom_makhana_device_id_v1';
 
   class PsychologyTelemetry {
     constructor() {
       this.currentSession = null;
       this.cachedAbMode = this.getABMode();
+      this.deviceId = this._getOrCreateDeviceId();
+    }
+
+    _getOrCreateDeviceId() {
+      try {
+        let did = localStorage.getItem(DEVICE_ID_KEY);
+        if (!did) {
+          did = 'D_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem(DEVICE_ID_KEY, did);
+        }
+        return did;
+      } catch (_err) {
+        return 'D_' + Math.random().toString(36).slice(2, 10);
+      }
     }
 
     getABMode() {
@@ -68,6 +83,7 @@
 
       this.currentSession = {
         sessionId: 'R_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        deviceId: this.deviceId,
         respondentTag: cleanTag || 'ANON',
         abVariant,
         startedAt: new Date().toISOString(),
@@ -201,10 +217,39 @@
       }
     }
 
+    getVisitorKey(s) {
+      if (s.respondentTag && s.respondentTag !== 'ANON') {
+        return 'tag_' + s.respondentTag;
+      }
+      return s.deviceId || s.ipHash || s.sessionId;
+    }
+
+    annotateVisitors(sessions) {
+      const sorted = [...sessions].sort((a, b) =>
+        String(a.startedAt || '').localeCompare(String(b.startedAt || ''))
+      );
+      const seenKeys = new Set();
+      return sorted.map((s) => {
+        const key = this.getVisitorKey(s);
+        const isRepeat = seenKeys.has(key);
+        seenKeys.add(key);
+        return {
+          ...s,
+          _visitorKey: key,
+          _isRepeat: isRepeat,
+        };
+      });
+    }
+
+    filterUniqueVisitors(sessions) {
+      return this.annotateVisitors(sessions).filter((s) => !s._isRepeat);
+    }
+
     summarizeCohortFromList(allSessions, filterVariant) {
+      const annotated = this.annotateVisitors(allSessions);
       const sessions = filterVariant
-        ? allSessions.filter((s) => s.abVariant === filterVariant)
-        : allSessions;
+        ? annotated.filter((s) => s.abVariant === filterVariant)
+        : annotated;
       const allEvents = sessions.flatMap((s) => s.events || []);
 
       const answered = sessions.filter((s) => s.pledgeStatus && s.pledgeStatus !== 'none');
@@ -218,8 +263,15 @@
         (s) => s.qualityFlag === 'SUSPECT_SPAM' || s.qualityFlag === 'SUSPECT_PARKED'
       ).length;
 
+      const uniqueVisitors = new Set(sessions.map((s) => s._visitorKey)).size;
+      const uniqueIps = new Set(sessions.map((s) => s.ipHash).filter(Boolean)).size;
+      const repeatCount = sessions.filter((s) => s._isRepeat).length;
+
       return this.summarizeEvents(allEvents, {
         sessionCount: sessions.length,
+        uniqueVisitors,
+        uniqueIps,
+        repeatCount,
         answeredPledgeCount: answered.length,
         unawareCount,
         willCheckCount,
@@ -240,6 +292,9 @@
         return {
           totalChoices: 0,
           sessionCount: meta.sessionCount || 0,
+          uniqueVisitors: meta.uniqueVisitors || 0,
+          uniqueIps: meta.uniqueIps || 0,
+          repeatCount: meta.repeatCount || 0,
           abVariant: meta.abVariant || null,
           answeredPledgeCount: meta.answeredPledgeCount || 0,
           unawareCount: meta.unawareCount || 0,
@@ -297,6 +352,9 @@
       return {
         totalChoices: total,
         sessionCount: meta.sessionCount || 0,
+        uniqueVisitors: meta.uniqueVisitors || 0,
+        uniqueIps: meta.uniqueIps || 0,
+        repeatCount: meta.repeatCount || 0,
         abVariant: meta.abVariant || null,
         answeredPledgeCount: meta.answeredPledgeCount || 0,
         unawareCount: meta.unawareCount || 0,
@@ -318,16 +376,18 @@
     }
 
     buildJSONFromSessions(sessions) {
+      const annotated = this.annotateVisitors(sessions);
       return JSON.stringify(
         {
           exportedAt: new Date().toISOString(),
-          note: 'Uncleaned raw respondent sessions for PGP 42 Proof Pack',
-          cohortSummary: this.summarizeCohortFromList(sessions),
+          note: 'Uncleaned raw respondent sessions for PGP 42 Proof Pack (IPs hashed anonymously)',
+          cohortSummary: this.summarizeCohortFromList(annotated),
+          uniqueOnlySummary: this.summarizeCohortFromList(this.filterUniqueVisitors(annotated)),
           abComparison: {
-            A: this.summarizeCohortFromList(sessions, 'A'),
-            B: this.summarizeCohortFromList(sessions, 'B'),
+            A: this.summarizeCohortFromList(annotated, 'A'),
+            B: this.summarizeCohortFromList(annotated, 'B'),
           },
-          sessions,
+          sessions: annotated,
         },
         null,
         2
@@ -335,8 +395,12 @@
     }
 
     buildCSVFromSessions(sessions) {
+      const annotated = this.annotateVisitors(sessions);
       const headers = [
         'sessionId',
+        'deviceId',
+        'ipHash',
+        'isFirstPlay',
         'respondentTag',
         'abVariant',
         'qualityFlag',
@@ -351,11 +415,14 @@
         'nudgeActive',
       ];
       const rows = [headers.join(',')];
-      for (const s of sessions) {
+      for (const s of annotated) {
         for (const ev of s.events || []) {
           rows.push(
             [
               s.sessionId,
+              s.deviceId || '',
+              s.ipHash || '',
+              !s._isRepeat,
               s.respondentTag || 'ANON',
               s.abVariant || 'A',
               s.qualityFlag || 'VALID',
