@@ -63,6 +63,7 @@
       document.getElementById('end-persona-desc').textContent = persona.desc;
       document.getElementById('end-makhana-pct').textContent = `${s.makhanaSharePct}%`;
       document.getElementById('end-chips-pct').textContent = `${s.chipsSharePct}%`;
+      document.getElementById('end-calories').textContent = `${s.totalCalories || 0} kcal`;
 
       document.getElementById('end-flavor-match').textContent = snackMatch.title;
       document.getElementById('end-flavor-why').textContent = snackMatch.why;

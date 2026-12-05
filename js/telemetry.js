@@ -88,6 +88,7 @@
         snackId: event.snackId,
         tier: event.tier,
         category: event.category,
+        calories: event.calories || (event.snackId === 'mom_makhana' ? 20 : 45),
         reactionMs: Math.round(event.reactionMs),
         basketX: Math.round(event.basketX || 220),
         makhanaAvailable: Boolean(event.makhanaAvailable),
@@ -249,6 +250,8 @@
           spamCount: meta.spamCount || 0,
           makhanaSharePct: 0,
           chipsSharePct: 0,
+          totalCalories: 0,
+          avgCaloriesPerSession: 0,
           wave1MakhanaPct: 0,
           wave2MakhanaPct: 0,
           waveConversionDelta: 0,
@@ -258,6 +261,7 @@
       }
 
       const snackCounts = { mom_makhana: 0, fried_chips: 0 };
+      let totalCalories = 0;
       const waveStats = {
         1: { total: 0, makhana: 0 },
         2: { total: 0, makhana: 0 },
@@ -272,8 +276,10 @@
         if (ev.snackId === 'mom_makhana') {
           snackCounts.mom_makhana += 1;
           waveStats[w].makhana += 1;
+          totalCalories += ev.calories || 20;
         } else {
           snackCounts.fried_chips += 1;
+          totalCalories += ev.calories || 45;
         }
 
         if (ev.nudgeActive) {
@@ -301,6 +307,8 @@
         spamCount: meta.spamCount || 0,
         makhanaSharePct,
         chipsSharePct,
+        totalCalories,
+        avgCaloriesPerSession: meta.sessionCount ? Math.round(totalCalories / meta.sessionCount) : totalCalories,
         wave1MakhanaPct,
         wave2MakhanaPct,
         waveConversionDelta: wave2MakhanaPct - wave1MakhanaPct,
@@ -337,6 +345,7 @@
         'startedAt',
         'wave',
         'snackId',
+        'calories',
         'reactionMs',
         'basketX',
         'nudgeActive',
@@ -355,6 +364,7 @@
               s.startedAt,
               ev.wave,
               ev.snackId,
+              ev.calories || (ev.snackId === 'mom_makhana' ? 20 : 45),
               ev.reactionMs,
               ev.basketX || '',
               ev.nudgeActive,

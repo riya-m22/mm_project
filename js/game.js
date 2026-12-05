@@ -320,6 +320,7 @@
         snackId: snack.id,
         tier: snack.tier,
         category: snack.category,
+        calories: snack.calories,
         reactionMs,
         basketX: this.basketX,
         makhanaAvailable: makhanaOnScreen || snack.tier === 'hero_makhana',

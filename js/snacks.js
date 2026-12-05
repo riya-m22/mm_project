@@ -118,6 +118,7 @@
       shortName: 'Makhana',
       tier: 'hero_makhana',
       category: 'makhana',
+      calories: 20,
       bubbleBg: '#FDE68A',
       bubbleGradTop: '#FFFFFF',
       ringColor: '#D97706',
@@ -144,6 +145,7 @@
       shortName: 'Greasy Chips',
       tier: 'junk',
       category: 'chips',
+      calories: 45,
       bubbleBg: '#8A8173',
       bubbleGradTop: '#C2B9AA',
       ringColor: '#44403C',
@@ -171,32 +173,35 @@
   function computePersonaAndSnackMatch(summary) {
     const makhanaPct = summary.makhanaSharePct;
     const chipsPct = summary.chipsSharePct;
+    const totalCal = summary.totalCalories || 0;
+    const allChipsCal = (summary.totalChoices || 12) * 45;
+    const savedCal = Math.max(0, allChipsCal - totalCal);
 
     let persona = {
       tag: 'SNACK RESULT',
       name: 'Balanced Picker',
-      desc: `You caught Makhana ${makhanaPct}% of the time vs Deep Fried Chips (${chipsPct}%).`,
+      desc: `You caught Makhana ${makhanaPct}% of the time (${totalCal} kcal total).`,
     };
 
     if (makhanaPct >= 65) {
       persona = {
         tag: 'SMART CATCHER',
         name: 'Makhana Chooser',
-        desc: `You dodged the greasy fried chips and caught Makhana ${makhanaPct}% of the time!`,
+        desc: `You caught Makhana ${makhanaPct}% of the time — ${totalCal} kcal total (${savedCal} kcal lighter than all fried chips)!`,
       };
     } else if (chipsPct >= 60) {
       persona = {
         tag: 'CHIPS CATCHER',
         name: 'Fried Chips Grabber',
-        desc: `Fried chips made up ${chipsPct}% of your catches.`,
+        desc: `Fried chips made up ${chipsPct}% of your bowl — ${totalCal} kcal total.`,
       };
     }
 
     return {
       persona,
       snackMatch: {
-        title: 'Makhana is stocked at our campus Amul Shop',
-        why: 'Light, clean, and right on campus — just tucked away on the shelf unless you look for it.',
+        title: `Bowl Calorie Split: ${totalCal} kcal`,
+        why: `Makhana (20 kcal each) vs Deep Fried Chips (45 kcal each) — Makhana is stocked at our campus Amul Shop.`,
       },
     };
   }
