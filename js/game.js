@@ -427,55 +427,21 @@
 
       ctx.save();
 
+      // Subtle warm golden aura behind Makhana pack
       if (s.tier === 'hero_makhana') {
-        // Warm golden appetizing aura around Mom Makhana
         ctx.fillStyle = s.glowColor;
         ctx.beginPath();
-        ctx.arc(it.x, it.y, it.r + 5 + pulse * 4, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Dull grimy shadow ring around ugly chips
-        ctx.strokeStyle = 'rgba(87, 83, 78, 0.35)';
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(it.x, it.y, it.r + 3, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      ctx.fillStyle = s.tier === 'hero_makhana' ? 'rgba(180, 83, 9, 0.16)' : 'rgba(28, 25, 23, 0.2)';
-      ctx.beginPath();
-      ctx.arc(it.x, it.y + 3, it.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      const bGrad = ctx.createRadialGradient(
-        it.x - it.r * 0.3,
-        it.y - it.r * 0.35,
-        it.r * 0.15,
-        it.x,
-        it.y,
-        it.r
-      );
-      bGrad.addColorStop(0, s.bubbleGradTop || '#FFFFFF');
-      bGrad.addColorStop(1, s.bubbleBg);
-
-      ctx.fillStyle = bGrad;
-      ctx.strokeStyle = s.ringColor;
-      ctx.lineWidth = s.tier === 'hero_makhana' ? 2.8 : 2.2;
-      ctx.beginPath();
-      ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      if (s.tier === 'hero_makhana') {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-        ctx.beginPath();
-        ctx.ellipse(it.x - it.r * 0.34, it.y - it.r * 0.38, it.r * 0.24, it.r * 0.11, -0.6, 0, Math.PI * 2);
+        ctx.arc(it.x, it.y, it.r + 7 + pulse * 4, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      s.draw(ctx, it.x, it.y, it.r, now);
+      // Soft drop shadow behind pack
+      ctx.save();
+      ctx.shadowColor = 'rgba(31, 23, 18, 0.24)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      s.draw(ctx, it.x, it.y, it.r, now, it.phase);
+      ctx.restore();
 
       // Variant B visibility cue in Levels 2-3
       if (level >= 2 && s.tier === 'hero_makhana' && this.abVariant === 'B') {
@@ -483,14 +449,14 @@
         ctx.strokeStyle = '#F59E0B';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(it.x - 31, it.y - it.r - 8, 62, 14, 7);
+        ctx.roundRect(it.x - 31, it.y - it.r - 14, 62, 14, 7);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#FDE68A';
         ctx.font = '900 7.5px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('@ AMUL SHOP', it.x, it.y - it.r - 1);
+        ctx.fillText('@ AMUL SHOP', it.x, it.y - it.r - 7);
       }
 
       ctx.restore();
