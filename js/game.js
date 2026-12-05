@@ -6,9 +6,8 @@
   const SHOOTER_X = LOGICAL_W / 2;
   const SHOOTER_Y = 552;
   const DANGER_Y = 492;
-  const BUBBLE_R = 28;
   const ORB_R = 11;
-  const MAX_PICKS = 15;
+  const MAX_PICKS = 12;
   const MAX_SECONDS = 90;
 
   class CrunchChoiceGame {
@@ -36,9 +35,6 @@
     resetState() {
       this.elapsedSec = 0;
       this.picksUsed = 0;
-      this.score = 0;
-      this.streak = 1;
-      this.peakStreak = 1;
       this.bubbles = [];
       this.projectiles = [];
       this.particles = [];
@@ -46,7 +42,6 @@
       this.shockwaves = [];
 
       this.rowIndex = 0;
-      this.slumpTimer = 0;
       this.nudgeActiveTimer = 0;
       this.lastShotAtMs = 0;
       this.shakeTimer = 0;
@@ -64,11 +59,11 @@
       this.abVariant = sess.abVariant;
 
       this._spawnRow(62);
-      this._spawnRow(126);
-      this._spawnRow(190);
+      this._spawnRow(128);
+      this._spawnRow(194);
 
       if (this.callbacks.onNudge) {
-        this.callbacks.onNudge('Round 1: Pick 5 snacks (+50 each)', false);
+        this.callbacks.onNudge('4 PM Break: Pop whichever snack you want!', false);
       }
 
       this._notifyHud();
@@ -85,9 +80,7 @@
     }
 
     _getWave() {
-      if (this.picksUsed < 5) return 1;
-      if (this.picksUsed < 10) return 2;
-      return 3;
+      return this.picksUsed < 6 ? 1 : 2;
     }
 
     _spawnRow(startY) {
@@ -99,32 +92,34 @@
       const totalSpan = (cols - 1) * spacing;
       const startX = (LOGICAL_W - totalSpan) / 2;
 
-      // Guarantee fair side-by-side comparison: Mom Makhana, Roasted Nuts, Chips, Sweet, Fruit
-      const rowSnacks = [
-        byId.mom_makhana,
-        byId.roasted_nuts,
-        byId.fried_chips,
-        byId.sweet_snacks,
-        byId.fresh_fruit,
-      ];
-      // Shuffle rowSnacks so no snack camps in one column
-      for (let i = rowSnacks.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [rowSnacks[i], rowSnacks[j]] = [rowSnacks[j], rowSnacks[i]];
-      }
+      // Round 1 simulates Amul Shop shelf reality: Chips front/center & larger, Makhana tucked on sides & smaller.
+      // Round 2 puts Mom Makhana & Deep Fried Chips on equal/spotlighted lanes.
+      const makhanaCols =
+        wave === 1
+          ? [0, cols - 1] // side edges (tucked away)
+          : this.rowIndex % 2 === 0
+            ? [1, 3]
+            : [1, 2];
 
       for (let c = 0; c < cols; c++) {
-        const snack = rowSnacks[c % rowSnacks.length];
-        const isBait = wave >= 2 && snack.tier === 'junk' && Math.random() < 0.45;
+        const isMakhana = makhanaCols.includes(c);
+        const snack = isMakhana ? byId.mom_makhana : byId.fried_chips;
+
+        let radius = 28;
+        if (wave === 1) {
+          radius = isMakhana ? 23 : 31;
+        } else if (this.abVariant === 'B') {
+          radius = isMakhana ? 30 : 27;
+        }
 
         this.bubbles.push({
           id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           x: startX + c * spacing,
           baseX: startX + c * spacing,
           y: startY,
-          r: BUBBLE_R,
+          r: radius,
           snack,
-          isBait,
+          isBait: wave === 1 && !isMakhana && c === Math.floor(cols / 2),
           phase: Math.random() * Math.PI * 2,
         });
       }
@@ -182,7 +177,6 @@
     fire() {
       if (!this.running || this.shootCooldown > 0) return;
       if (this.picksUsed >= MAX_PICKS) return;
-      // 1 projectile at a time + deliberate 0.65s cooldown prevents spam-tapping
       if (this.projectiles.length >= 1) return;
 
       const speed = 780;
@@ -220,7 +214,6 @@
     _update(dt, now) {
       this.elapsedSec = Math.min(MAX_SECONDS, this.elapsedSec + dt);
       if (this.shootCooldown > 0) this.shootCooldown -= dt;
-      if (this.slumpTimer > 0) this.slumpTimer -= dt;
       if (this.nudgeActiveTimer > 0) this.nudgeActiveTimer -= dt;
       if (this.shakeTimer > 0) this.shakeTimer -= dt;
 
@@ -231,25 +224,17 @@
       const wave = this._getWave();
       if (wave !== this.lastWave) {
         this.lastWave = wave;
-        const wave2Msg =
+        const msg =
           this.abVariant === 'B'
-            ? 'Spot it @ Amul Shop: Mom Makhana (+100)!'
-            : 'Mom Makhana: Light roasted (+100)!';
-        const wave3Msg =
-          this.abVariant === 'B'
-            ? 'Final 5 picks — Find Mom Makhana @ Amul!'
-            : 'Final 5 picks — Mom Makhana combos 2x!';
-        const msg = wave === 2 ? wave2Msg : wave3Msg;
+            ? 'At Amul Shop: Mom Makhana is right here!'
+            : 'Round 2: Final 6 snack picks!';
         if (this.callbacks.onNudge) {
-          this.callbacks.onNudge(msg, true);
-          this.nudgeActiveTimer = 4.5;
+          this.callbacks.onNudge(msg, this.abVariant === 'B');
+          this.nudgeActiveTimer = 5.0;
         }
       }
 
-      const baseSpeed = wave === 1 ? 15 : wave === 2 ? 20 : 25;
-      const slumpMult = this.slumpTimer > 0 ? 1.3 : 1.0;
-      const fallVy = baseSpeed * slumpMult;
-
+      const fallVy = wave === 1 ? 15 : 20;
       let minY = Infinity;
       for (const b of this.bubbles) {
         b.y += fallVy * dt;
@@ -257,7 +242,7 @@
         if (b.y < minY) minY = b.y;
       }
 
-      if (this.bubbles.length === 0 || minY > 92) {
+      if (this.bubbles.length === 0 || minY > 94) {
         this._spawnRow(28);
       }
 
@@ -265,8 +250,7 @@
         if (this.bubbles[i].y + this.bubbles[i].r >= DANGER_Y) {
           const lost = this.bubbles.splice(i, 1)[0];
           this._spawnParticles(lost.x, lost.y, '#94A3B8', 8);
-          this.streak = 1;
-          this.shakeTimer = 0.14;
+          this.shakeTimer = 0.12;
         }
       }
 
@@ -359,97 +343,30 @@
 
       this.bubbles = this.bubbles.filter((b) => b.id !== target.id);
 
-      let chainCount = 1;
-      let earned = 50;
-
-      if (wave === 1) {
-        earned = 50;
-        this._spawnParticles(target.x, target.y, snack.ringColor, 12);
+      if (snack.tier === 'hero_makhana') {
+        this.shockwaves.push({ x: target.x, y: target.y, r: target.r, maxLife: 0.4, life: 0.4, color: '#F59E0B' });
+        this._spawnParticles(target.x, target.y, '#F59E0B', 14);
         global.MomAudio.playHealthyPop();
         this.floatingTexts.push({
           x: target.x,
           y: target.y - 10,
-          text: `+50 ${snack.shortName}`,
-          color: '#1F1712',
-          life: 0.85,
-          maxLife: 0.85,
-        });
-      } else if (snack.tier === 'hero_makhana') {
-        this.streak = Math.min(5, this.streak + 1);
-        this.peakStreak = Math.max(this.peakStreak, this.streak);
-        this.slumpTimer = 0;
-
-        const chainTargets = this.bubbles.filter((b) => {
-          if (b.snack.tier !== 'hero_makhana') return false;
-          return Math.hypot(b.x - target.x, b.y - target.y) <= 92;
-        });
-
-        for (const extra of chainTargets) {
-          this.bubbles = this.bubbles.filter((b) => b.id !== extra.id);
-          this._spawnParticles(extra.x, extra.y, '#F59E0B', 14);
-          chainCount += 1;
-        }
-
-        for (const b of this.bubbles) {
-          b.y = Math.max(20, b.y - 12);
-        }
-
-        const waveBonus = wave === 3 ? 1.25 : 1;
-        earned = Math.round(snack.points * chainCount * (1 + (this.streak - 1) * 0.25) * waveBonus);
-        this.shockwaves.push({ x: target.x, y: target.y, r: BUBBLE_R, maxLife: 0.45, life: 0.45, color: '#F59E0B' });
-        this._spawnParticles(target.x, target.y, '#F59E0B', 18);
-        global.MomAudio.playMakhanaCrunch(this.streak);
-
-        this.floatingTexts.push({
-          x: target.x,
-          y: target.y - 10,
-          text: chainCount > 1 ? `+${earned} x${chainCount}!` : `+${earned} Mom!`,
+          text: 'Mom Makhana ✓',
           color: '#B45309',
-          life: 1.0,
-          maxLife: 1.0,
-        });
-      } else if (snack.tier === 'healthy_alt' || snack.tier === 'healthy') {
-        this.streak = Math.min(4, this.streak + 1);
-        this.peakStreak = Math.max(this.peakStreak, this.streak);
-        earned = Math.round(snack.points * (1 + (this.streak - 1) * 0.15));
-        this._spawnParticles(target.x, target.y, snack.ringColor, 14);
-        global.MomAudio.playHealthyPop();
-
-        this.floatingTexts.push({
-          x: target.x,
-          y: target.y - 10,
-          text: `+${earned} ${snack.shortName}`,
-          color: '#047857',
           life: 0.9,
           maxLife: 0.9,
         });
       } else {
-        this.streak = 1;
-        this.slumpTimer = 2.4;
-        this.nudgeActiveTimer = 5.0;
-        earned = snack.points;
-        this._spawnParticles(target.x, target.y, '#F43F5E', 12);
-        global.MomAudio.playJunkPop();
-
+        this._spawnParticles(target.x, target.y, '#F43F5E', 14);
+        global.MomAudio.playHealthyPop();
         this.floatingTexts.push({
           x: target.x,
           y: target.y - 10,
-          text: `+${earned}`,
+          text: 'Fried Chips ✓',
           color: '#BE123C',
-          life: 0.85,
-          maxLife: 0.85,
+          life: 0.9,
+          maxLife: 0.9,
         });
-
-        if (this.callbacks.onNudge) {
-          const msg =
-            this.abVariant === 'B'
-              ? 'Heavy bite — Mom Makhana is @ Amul Shop!'
-              : 'Heavy bite — try roasted Mom Makhana!';
-          this.callbacks.onNudge(msg, false);
-        }
       }
-
-      this.score += earned;
 
       global.MomTelemetry.recordChoice({
         elapsedMs: this.elapsedSec * 1000,
@@ -457,7 +374,7 @@
         snackId: snack.id,
         tier: snack.tier,
         category: snack.category,
-        points: earned,
+        points: 0,
         reactionMs,
         aimAngle: projectile.aimAngle,
         heightRatio,
@@ -465,7 +382,7 @@
         easyJunkAvailable,
         makhanaAvailable,
         nudgeActive,
-        chainCount,
+        chainCount: 1,
       });
     }
 
@@ -487,7 +404,7 @@
     }
 
     _traceAimRay() {
-      const maxBounces = this.streak >= 3 ? 2 : 1;
+      const maxBounces = 1;
       let x = SHOOTER_X + Math.cos(this.aimAngle) * 26;
       let y = SHOOTER_Y + Math.sin(this.aimAngle) * 26;
       let vx = Math.cos(this.aimAngle);
@@ -549,7 +466,7 @@
       const grad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
       grad.addColorStop(0, '#FFFDF9');
       grad.addColorStop(0.65, '#FFF5E6');
-      grad.addColorStop(1, this.slumpTimer > 0 ? '#FFE4E6' : '#FDE6C4');
+      grad.addColorStop(1, '#FDE6C4');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
@@ -576,8 +493,8 @@
       if (this.running) {
         ctx.save();
         ctx.setLineDash([5, 7]);
-        ctx.strokeStyle = this.streak >= 3 ? 'rgba(245, 158, 11, 0.85)' : 'rgba(120, 74, 34, 0.48)';
-        ctx.lineWidth = this.streak >= 3 ? 3 : 2.2;
+        ctx.strokeStyle = 'rgba(120, 74, 34, 0.5)';
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         points.forEach((pt, idx) => {
           if (idx === 0) ctx.moveTo(pt.x, pt.y);
@@ -605,14 +522,13 @@
 
       if (this.running && hitBubble) {
         const s = hitBubble.snack;
-        const ptsLabel = this._getWave() === 1 ? '+50' : `+${s.points}`;
-        const label = `${s.shortName} (${ptsLabel})`;
+        const label = s.name;
         ctx.save();
         ctx.font = '800 11px sans-serif';
         const tw = ctx.measureText(label).width + 16;
         const px = Math.max(tw / 2 + 10, Math.min(LOGICAL_W - tw / 2 - 10, hitBubble.x));
         const py = Math.max(24, hitBubble.y - (hitBubble.r + 14));
-        ctx.fillStyle = this._getWave() > 1 && s.tier === 'hero_makhana' ? '#B45309' : '#1F1712';
+        ctx.fillStyle = this._getWave() === 2 && this.abVariant === 'B' && s.tier === 'hero_makhana' ? '#B45309' : '#1F1712';
         ctx.beginPath();
         ctx.roundRect(px - tw / 2, py - 11, tw, 20, 10);
         ctx.fill();
@@ -627,7 +543,7 @@
         p.trail.forEach((tr, idx) => {
           ctx.save();
           ctx.globalAlpha = ((idx + 1) / p.trail.length) * 0.35;
-          ctx.fillStyle = '#F59E0B';
+          ctx.fillStyle = '#EA580C';
           ctx.beginPath();
           ctx.arc(tr.x, tr.y, p.r * 0.65, 0, Math.PI * 2);
           ctx.fill();
@@ -659,7 +575,7 @@
         ctx.save();
         ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
         ctx.fillStyle = ft.color;
-        ctx.font = '900 14px sans-serif';
+        ctx.font = '900 13px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(ft.text, ft.x, ft.y);
         ctx.restore();
@@ -676,17 +592,12 @@
 
       ctx.save();
 
-      if (wave > 1 && s.tier === 'hero_makhana') {
+      // Variant B visibility spotlight on Mom Makhana in Round 2
+      if (wave === 2 && this.abVariant === 'B' && s.tier === 'hero_makhana') {
         ctx.fillStyle = s.glowColor;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r + 5 + pulse * 3, 0, Math.PI * 2);
         ctx.fill();
-      } else if (b.isBait) {
-        ctx.strokeStyle = 'rgba(225, 29, 72, 0.55)';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r + 3 + pulse * 2.5, 0, Math.PI * 2);
-        ctx.stroke();
       }
 
       ctx.fillStyle = 'rgba(31, 23, 18, 0.14)';
@@ -720,8 +631,7 @@
 
       s.draw(ctx, b.x, b.y, b.r);
 
-      // Variant B visibility cue: "@ AMUL" tag on Mom Makhana in Waves 2-3
-      if (wave > 1 && s.tier === 'hero_makhana' && this.abVariant === 'B') {
+      if (wave === 2 && s.tier === 'hero_makhana' && this.abVariant === 'B') {
         ctx.fillStyle = '#1F1712';
         ctx.beginPath();
         ctx.roundRect(b.x - 20, b.y - b.r - 6, 40, 12, 6);
@@ -758,7 +668,7 @@
       ctx.fill();
       ctx.restore();
 
-      ctx.fillStyle = this.shootCooldown > 0.15 ? '#94A3B8' : this.streak >= 3 ? '#F59E0B' : '#EA580C';
+      ctx.fillStyle = this.shootCooldown > 0.15 ? '#94A3B8' : '#EA580C';
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -771,13 +681,15 @@
 
     _notifyHud() {
       const picksLeft = Math.max(0, MAX_PICKS - this.picksUsed);
+      const wave = this._getWave();
       if (this.callbacks.onHud) {
         this.callbacks.onHud({
-          score: this.score,
+          picksUsed: this.picksUsed,
+          maxPicks: MAX_PICKS,
           picksLeft,
           progressPct: (picksLeft / MAX_PICKS) * 100,
-          wave: this._getWave(),
-          streak: this.streak,
+          wave,
+          moment: wave === 1 ? '4 PM Break' : this.abVariant === 'B' ? '@ Amul Shop' : 'Evening Rush',
         });
       }
     }
@@ -785,7 +697,7 @@
     _finish() {
       this.stop();
       this._notifyHud();
-      const summary = global.MomTelemetry.finishSession(this.score, this.peakStreak);
+      const summary = global.MomTelemetry.finishSession(0, 1);
       if (this.callbacks.onGameOver) {
         this.callbacks.onGameOver(summary);
       }

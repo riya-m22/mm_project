@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mom Makhana — Snack Pick</title>
+  <title>Mom Makhana vs Deep Fried Chips</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -18,8 +18,8 @@
           </svg>
         </div>
         <div>
-          <span class="brand-name">MOM MAKHANA</span>
-          <span class="brand-sub">Campus Snack Pick</span>
+          <span class="brand-name">CAMPUS SNACK PICK</span>
+          <span class="brand-sub">Mom Makhana vs Deep Fried Chips</span>
         </div>
       </div>
 
@@ -31,21 +31,22 @@
     </header>
 
     <main class="stage-wrapper">
-      <section class="hud-bar" aria-label="Game status">
+      <!-- Non-scoring HUD (prevents arcade point-chasing bias) -->
+      <section class="hud-bar" aria-label="Pick progress">
         <div class="hud-stat">
-          <span class="hud-label">SCORE</span>
-          <span id="hud-score" class="hud-value">0</span>
+          <span class="hud-label">MOMENT</span>
+          <span id="hud-moment" class="hud-value" style="font-size:0.95rem;">4 PM Break</span>
         </div>
         <div class="hud-stat hud-wave">
-          <span id="hud-wave-label" class="hud-label">ROUND 1/3</span>
+          <span id="hud-wave-label" class="hud-label">ROUND 1/2</span>
           <div class="timer-track">
             <div id="hud-timer-fill" class="timer-fill"></div>
           </div>
-          <span id="hud-time-text" class="hud-subvalue">15 picks left</span>
+          <span id="hud-time-text" class="hud-subvalue">12 picks left</span>
         </div>
         <div class="hud-stat">
-          <span class="hud-label">STREAK</span>
-          <span id="hud-streak" class="hud-value streak-val">1x</span>
+          <span class="hud-label">PICKED</span>
+          <span id="hud-picked" class="hud-value streak-val">0/12</span>
         </div>
       </section>
 
@@ -53,12 +54,12 @@
         <canvas id="game-canvas" width="440" height="600"></canvas>
         <div id="nudge-toast" class="nudge-toast hidden" aria-live="polite"></div>
 
-        <!-- Concise Start Overlay -->
+        <!-- Start Overlay -->
         <div id="start-overlay" class="overlay-card">
           <div class="hero-pill">PGP 42 Student Study • ₹0</div>
-          <h1 class="overlay-title">Pick Your <span>15 Snacks</span></h1>
+          <h1 class="overlay-title">Which Would You Grab?<br /><span>12 Quick Picks</span></h1>
           <p class="overlay-desc">
-            Aim and pop the snacks you'd actually pick on campus.
+            No points, no score — just pop whichever snack you'd genuinely pick right now.
           </p>
 
           <div class="tier-legend">
@@ -66,17 +67,9 @@
               <span class="dot"></span>
               <span>Mom Makhana</span>
             </div>
-            <div class="legend-item healthy">
-              <span class="dot"></span>
-              <span>Roasted Nuts</span>
-            </div>
-            <div class="legend-item moderate">
-              <span class="dot"></span>
-              <span>Fresh Fruit</span>
-            </div>
             <div class="legend-item junk">
               <span class="dot"></span>
-              <span>Chips &amp; Sweet</span>
+              <span>Deep Fried Chips</span>
             </div>
           </div>
 
@@ -91,43 +84,21 @@
           </div>
 
           <button id="start-btn" class="primary-btn">
-            Start (15 Picks)
+            Start (12 Picks)
           </button>
-          <p class="controls-hint">Tap or aim &amp; click to shoot</p>
+          <p class="controls-hint">Tap a snack or aim &amp; click to pick</p>
         </div>
 
-        <!-- Concise End Overlay -->
+        <!-- End Overlay: 1-Tap Amul Question Unlocks Result -->
         <div id="end-overlay" class="overlay-card hidden">
-          <div class="persona-badge" id="end-persona-tag">SNACK RESULT</div>
-          <h2 class="persona-title" id="end-persona-name">Smart Explorer</h2>
-          <p class="persona-copy" id="end-persona-desc"></p>
-
-          <div class="end-metrics-row">
-            <div class="end-metric">
-              <span class="m-val" id="end-score">0</span>
-              <span class="m-lbl">Score</span>
-            </div>
-            <div class="end-metric">
-              <span class="m-val" id="end-makhana-pct">0%</span>
-              <span class="m-lbl">Mom Makhana</span>
-            </div>
-            <div class="end-metric">
-              <span class="m-val" id="end-best-streak">0%</span>
-              <span class="m-lbl">Nuts &amp; Fruit</span>
-            </div>
-          </div>
-
-          <div class="flavor-match-box">
-            <div class="flavor-match-name" id="end-flavor-match">Find Mom Makhana at the Amul Shop</div>
-            <div class="flavor-match-why" id="end-flavor-why">Stocked on campus right next to regular snacks.</div>
-          </div>
+          <div class="persona-badge" id="end-persona-tag">1 QUICK QUESTION</div>
 
           <div class="pledge-box" id="pledge-box">
-            <div class="pledge-question">Did you know Mom Makhana is available at our campus Amul Shop?</div>
+            <div class="pledge-question">Mom Makhana is stocked at our campus Amul Shop. Did you know?</div>
             <div class="pledge-btns" id="pledge-btns">
               <button type="button" class="pledge-btn yes" data-pledge="unaware_will_check">Didn't know — I'll check it!</button>
               <button type="button" class="pledge-btn maybe" data-pledge="already_knew">Knew — I'll pick it</button>
-              <button type="button" class="pledge-btn no" data-pledge="not_interested">Prefer others</button>
+              <button type="button" class="pledge-btn no" data-pledge="not_interested">Prefer chips</button>
             </div>
             <div class="token-result hidden" id="token-result">
               <span>Tally Token:</span>
@@ -136,8 +107,29 @@
             </div>
           </div>
 
-          <div class="end-actions">
-            <button id="play-again-btn" class="primary-btn">Play Again</button>
+          <div id="result-reveal" class="result-reveal hidden">
+            <h2 class="persona-title" id="end-persona-name">Split Snacker</h2>
+            <p class="persona-copy" id="end-persona-desc"></p>
+
+            <div class="end-metrics-row" style="grid-template-columns:1fr 1fr;">
+              <div class="end-metric">
+                <span class="m-val" id="end-makhana-pct">0%</span>
+                <span class="m-lbl">Mom Makhana</span>
+              </div>
+              <div class="end-metric">
+                <span class="m-val" id="end-chips-pct" style="color:#E11D48;">0%</span>
+                <span class="m-lbl">Deep Fried Chips</span>
+              </div>
+            </div>
+
+            <div class="flavor-match-box">
+              <div class="flavor-match-name" id="end-flavor-match">Mom Makhana is stocked at our campus Amul Shop</div>
+              <div class="flavor-match-why" id="end-flavor-why">It sits tucked away on the shelf — easy to miss unless you look for it.</div>
+            </div>
+
+            <div class="end-actions">
+              <button id="play-again-btn" class="primary-btn">Play Again</button>
+            </div>
           </div>
         </div>
       </div>
