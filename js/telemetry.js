@@ -309,6 +309,7 @@
           avgCaloriesPerSession: 0,
           wave1MakhanaPct: 0,
           wave2MakhanaPct: 0,
+          wave3MakhanaPct: 0,
           waveConversionDelta: 0,
           nudgeConversionPct: 0,
           snackCounts: { mom_makhana: 0, fried_chips: 0 },
@@ -320,12 +321,13 @@
       const waveStats = {
         1: { total: 0, makhana: 0 },
         2: { total: 0, makhana: 0 },
+        3: { total: 0, makhana: 0 },
       };
       let nudgeTotal = 0;
       let nudgeMakhana = 0;
 
       for (const ev of binaryEvents) {
-        const w = ev.wave === 1 ? 1 : 2;
+        const w = ev.wave === 3 ? 3 : ev.wave === 2 ? 2 : 1;
         waveStats[w].total += 1;
 
         if (ev.snackId === 'mom_makhana') {
@@ -348,6 +350,11 @@
       const chipsSharePct = pct(snackCounts.fried_chips, total);
       const wave1MakhanaPct = pct(waveStats[1].makhana, waveStats[1].total);
       const wave2MakhanaPct = pct(waveStats[2].makhana, waveStats[2].total);
+      const wave3MakhanaPct = pct(waveStats[3].makhana, waveStats[3].total);
+      const laterMakhanaPct = pct(
+        waveStats[2].makhana + waveStats[3].makhana,
+        waveStats[2].total + waveStats[3].total
+      );
 
       return {
         totalChoices: total,
@@ -369,7 +376,8 @@
         avgCaloriesPerSession: meta.sessionCount ? Math.round(totalCalories / meta.sessionCount) : totalCalories,
         wave1MakhanaPct,
         wave2MakhanaPct,
-        waveConversionDelta: wave2MakhanaPct - wave1MakhanaPct,
+        wave3MakhanaPct,
+        waveConversionDelta: laterMakhanaPct - wave1MakhanaPct,
         nudgeConversionPct: pct(nudgeMakhana, nudgeTotal),
         snackCounts,
       };

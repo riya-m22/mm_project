@@ -79,15 +79,16 @@
       }
     }
 
-    _getWave() {
-      return this.catchesCount < 6 ? 1 : 2;
+    _getLevel() {
+      if (this.catchesCount < 4) return 1;
+      if (this.catchesCount < 8) return 2;
+      return 3;
     }
 
     _spawnChoicePair() {
-      const wave = this._getWave();
+      const level = this._getLevel();
       const byId = global.MomSnacks.SNACK_BY_ID;
 
-      // Spawn one Mom Makhana and one ugly Deep Fried Chips in clearly separated horizontal lanes
       const laneCenters = [68, 152, 236, 320, 382];
       const idxA = Math.floor(Math.random() * laneCenters.length);
       let idxB = Math.floor(Math.random() * laneCenters.length);
@@ -97,7 +98,7 @@
 
       const makhanaX = laneCenters[idxA];
       const chipsX = laneCenters[idxB];
-      const baseVy = wave === 1 ? 235 : 290;
+      const baseVy = level === 1 ? 135 : level === 2 ? 170 : 210;
 
       // Makhana: glowing, clean, crisp
       this.items.push({
@@ -105,34 +106,34 @@
         x: makhanaX,
         baseX: makhanaX,
         y: -26,
-        vy: baseVy + Math.random() * 28,
-        r: wave === 2 && this.abVariant === 'B' ? 32 : 29,
+        vy: baseVy + Math.random() * 18,
+        r: level >= 2 && this.abVariant === 'B' ? 32 : 29,
         snack: byId.mom_makhana,
         phase: Math.random() * Math.PI * 2,
       });
 
-      // Chips: slightly faster + staggered vertically
+      // Chips: slightly staggered vertically
       this.items.push({
         id: 'i_' + Date.now() + '_c_' + Math.random().toString(36).slice(2, 5),
         x: chipsX,
         baseX: chipsX,
-        y: -58,
-        vy: baseVy + 25 + Math.random() * 30,
+        y: -62,
+        vy: baseVy + 15 + Math.random() * 20,
         r: 29,
         snack: byId.fried_chips,
         phase: Math.random() * Math.PI * 2,
       });
 
-      // In Round 2, occasionally drop a second Chips item in an unused lane for extra dodging challenge
-      if (wave === 2 && this.pairIndex % 2 === 1) {
+      // Level 3: extra Chips item on alternate spawns
+      if (level === 3 && this.pairIndex % 2 === 1) {
         const idxC = laneCenters.findIndex((_, i) => i !== idxA && i !== idxB);
         if (idxC >= 0) {
           this.items.push({
             id: 'i_' + Date.now() + '_c2_' + Math.random().toString(36).slice(2, 5),
             x: laneCenters[idxC],
             baseX: laneCenters[idxC],
-            y: -102,
-            vy: baseVy + 35,
+            y: -108,
+            vy: baseVy + 22,
             r: 28,
             snack: byId.fried_chips,
             phase: Math.random() * Math.PI * 2,
@@ -208,35 +209,38 @@
       if (this.keys.right) this.targetBasketX = Math.min(LOGICAL_W - pad, this.targetBasketX + keySpeed * dt);
       this.basketX += (this.targetBasketX - this.basketX) * Math.min(1, dt * 20);
 
-      const wave = this._getWave();
-      if (wave !== this.lastWave) {
-        this.lastWave = wave;
-        const msg =
-          this.abVariant === 'B'
-            ? '📍 Speed up! Find Makhana @ Amul Shop!'
-            : 'Round 2: Speed up — 6 catches left!';
+      const level = this._getLevel();
+      if (level !== this.lastWave) {
+        this.lastWave = level;
+        let msg = `Level ${level}!`;
+        if (level === 2) {
+          msg = this.abVariant === 'B' ? '📍 Level 2 — Find Makhana @ Amul Shop!' : 'Level 2 — Slightly faster!';
+        } else if (level === 3) {
+          msg = this.abVariant === 'B' ? '📍 Level 3 — Final 4 @ Amul Shop!' : 'Level 3 — Final 4 catches!';
+        }
         if (this.callbacks.onNudge) {
           this.callbacks.onNudge(msg, this.abVariant === 'B');
           this.nudgeActiveTimer = 5.0;
         }
       }
 
-      // Spawn new falling snack pairs at brisker rhythm
+      // Spawn new falling snack pairs at a comfortable rhythm
       this.spawnTimer -= dt;
-      if (this.spawnTimer <= 0 && this.items.length < 8) {
+      if (this.spawnTimer <= 0 && this.items.length < 7) {
         this._spawnChoicePair();
-        this.spawnTimer = wave === 1 ? 1.05 : 0.85;
+        this.spawnTimer = level === 1 ? 1.45 : level === 2 ? 1.25 : 1.05;
       }
 
       // Update falling items & check basket catch
       const catchTop = BASKET_Y - 14;
       const catchBottom = BASKET_Y + 18;
       const catchHalfW = BASKET_W / 2 + 4;
+      const swayAmp = level === 1 ? 8 : level === 2 ? 11 : 14;
 
       for (let i = this.items.length - 1; i >= 0; i--) {
         const it = this.items[i];
         it.y += it.vy * dt;
-        it.x = it.baseX + Math.sin(now * 0.0042 + it.phase) * 14;
+        it.x = it.baseX + Math.sin(now * 0.0032 + it.phase) * swayAmp;
 
         // Check basket catch
         if (
@@ -283,7 +287,7 @@
 
     _handleCatch(item, now) {
       const snack = item.snack;
-      const wave = this._getWave();
+      const level = this._getLevel();
       const reactionMs = now - this.lastCatchAtMs;
       this.lastCatchAtMs = now;
       this.catchesCount += 1;
@@ -325,7 +329,7 @@
 
       global.MomTelemetry.recordChoice({
         elapsedMs: this.elapsedSec * 1000,
-        wave,
+        wave: level,
         snackId: snack.id,
         tier: snack.tier,
         category: snack.category,
@@ -418,7 +422,7 @@
 
     _drawFallingItem(ctx, it, now) {
       const s = it.snack;
-      const wave = this._getWave();
+      const level = this._getLevel();
       const pulse = Math.sin(now * 0.006 + it.phase) * 0.5 + 0.5;
 
       ctx.save();
@@ -473,8 +477,8 @@
 
       s.draw(ctx, it.x, it.y, it.r, now);
 
-      // Variant B visibility cue in Round 2
-      if (wave === 2 && s.tier === 'hero_makhana' && this.abVariant === 'B') {
+      // Variant B visibility cue in Levels 2-3
+      if (level >= 2 && s.tier === 'hero_makhana' && this.abVariant === 'B') {
         ctx.fillStyle = '#1F1712';
         ctx.strokeStyle = '#F59E0B';
         ctx.lineWidth = 1.5;
@@ -568,15 +572,22 @@
 
     _notifyHud() {
       const catchesLeft = Math.max(0, MAX_CATCHES - this.catchesCount);
-      const wave = this._getWave();
+      const level = this._getLevel();
       if (this.callbacks.onHud) {
         this.callbacks.onHud({
           picksUsed: this.catchesCount,
           maxPicks: MAX_CATCHES,
           picksLeft: catchesLeft,
           progressPct: (catchesLeft / MAX_CATCHES) * 100,
-          wave,
-          moment: wave === 1 ? '4 PM Break' : this.abVariant === 'B' ? '@ Amul Shop' : 'Evening Rush',
+          level,
+          moment:
+            level === 1
+              ? 'Warm-Up'
+              : this.abVariant === 'B'
+                ? '@ Amul Shop'
+                : level === 2
+                  ? 'Picking Up'
+                  : 'Final 4',
         });
       }
     }
