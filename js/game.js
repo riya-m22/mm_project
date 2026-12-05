@@ -4,7 +4,7 @@
   const LOGICAL_W = 440;
   const LOGICAL_H = 600;
   const BASKET_Y = 538;
-  const BASKET_W = 92;
+  const BASKET_W = 80;
   const BASKET_H = 34;
   const MAX_CATCHES = 12;
   const MAX_SECONDS = 90;
@@ -97,31 +97,48 @@
 
       const makhanaX = laneCenters[idxA];
       const chipsX = laneCenters[idxB];
-      const baseVy = wave === 1 ? 155 : 185;
+      const baseVy = wave === 1 ? 235 : 290;
 
-      // Mom Makhana: glowing, clean, crisp, slightly larger target
+      // Makhana: glowing, clean, crisp
       this.items.push({
         id: 'i_' + Date.now() + '_m_' + Math.random().toString(36).slice(2, 5),
         x: makhanaX,
         baseX: makhanaX,
         y: -26,
-        vy: baseVy + Math.random() * 20,
-        r: wave === 2 && this.abVariant === 'B' ? 34 : 31,
+        vy: baseVy + Math.random() * 28,
+        r: wave === 2 && this.abVariant === 'B' ? 32 : 29,
         snack: byId.mom_makhana,
         phase: Math.random() * Math.PI * 2,
       });
 
-      // Ugly Deep Fried Chips: slightly staggered vertically so player always has clean room to dodge
+      // Chips: slightly faster + staggered vertically
       this.items.push({
         id: 'i_' + Date.now() + '_c_' + Math.random().toString(36).slice(2, 5),
         x: chipsX,
         baseX: chipsX,
         y: -58,
-        vy: baseVy + 18 + Math.random() * 22,
-        r: 30,
+        vy: baseVy + 25 + Math.random() * 30,
+        r: 29,
         snack: byId.fried_chips,
         phase: Math.random() * Math.PI * 2,
       });
+
+      // In Round 2, occasionally drop a second Chips item in an unused lane for extra dodging challenge
+      if (wave === 2 && this.pairIndex % 2 === 1) {
+        const idxC = laneCenters.findIndex((_, i) => i !== idxA && i !== idxB);
+        if (idxC >= 0) {
+          this.items.push({
+            id: 'i_' + Date.now() + '_c2_' + Math.random().toString(36).slice(2, 5),
+            x: laneCenters[idxC],
+            baseX: laneCenters[idxC],
+            y: -102,
+            vy: baseVy + 35,
+            r: 28,
+            snack: byId.fried_chips,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+      }
 
       this.pairIndex += 1;
     }
@@ -185,41 +202,41 @@
       if (this.wobbleTimer > 0) this.wobbleTimer -= dt;
 
       // Smooth keyboard + pointer movement
-      const keySpeed = 420;
+      const keySpeed = 520;
       const pad = BASKET_W / 2 + 8;
       if (this.keys.left) this.targetBasketX = Math.max(pad, this.targetBasketX - keySpeed * dt);
       if (this.keys.right) this.targetBasketX = Math.min(LOGICAL_W - pad, this.targetBasketX + keySpeed * dt);
-      this.basketX += (this.targetBasketX - this.basketX) * Math.min(1, dt * 18);
+      this.basketX += (this.targetBasketX - this.basketX) * Math.min(1, dt * 20);
 
       const wave = this._getWave();
       if (wave !== this.lastWave) {
         this.lastWave = wave;
         const msg =
           this.abVariant === 'B'
-            ? '📍 Find Makhana @ Amul Shop!'
-            : 'Round 2: 6 catches left!';
+            ? '📍 Speed up! Find Makhana @ Amul Shop!'
+            : 'Round 2: Speed up — 6 catches left!';
         if (this.callbacks.onNudge) {
           this.callbacks.onNudge(msg, this.abVariant === 'B');
           this.nudgeActiveTimer = 5.0;
         }
       }
 
-      // Spawn new falling snack pairs at steady rhythm
+      // Spawn new falling snack pairs at brisker rhythm
       this.spawnTimer -= dt;
-      if (this.spawnTimer <= 0 && this.items.length < 6) {
+      if (this.spawnTimer <= 0 && this.items.length < 8) {
         this._spawnChoicePair();
-        this.spawnTimer = wave === 1 ? 1.45 : 1.25;
+        this.spawnTimer = wave === 1 ? 1.05 : 0.85;
       }
 
       // Update falling items & check basket catch
-      const catchTop = BASKET_Y - 16;
-      const catchBottom = BASKET_Y + 20;
-      const catchHalfW = BASKET_W / 2 + 12;
+      const catchTop = BASKET_Y - 14;
+      const catchBottom = BASKET_Y + 18;
+      const catchHalfW = BASKET_W / 2 + 4;
 
       for (let i = this.items.length - 1; i >= 0; i--) {
         const it = this.items[i];
         it.y += it.vy * dt;
-        it.x = it.baseX + Math.sin(now * 0.003 + it.phase) * 8;
+        it.x = it.baseX + Math.sin(now * 0.0042 + it.phase) * 14;
 
         // Check basket catch
         if (
