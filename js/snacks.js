@@ -170,38 +170,41 @@
 
   const SNACK_BY_ID = Object.fromEntries(SNACKS.map((s) => [s.id, s]));
 
+  const MAKHANA_FACTS = [
+    'Makhana (popped lotus seeds) is roasted, not deep-fried — giving you crisp crunch with ~55% fewer calories per bite than fried chips.',
+    'Harvested from lotus pods and slow-popped like popcorn, Makhana delivers an airy crunch without heavy oil — and it is right at our campus Amul Shop!',
+    'A bowl of roasted Makhana has less than half the calories of deep-fried chips while keeping your afternoon snack light and crisp.',
+  ];
+
   function computePersonaAndSnackMatch(summary) {
     const makhanaPct = summary.makhanaSharePct;
-    const chipsPct = summary.chipsSharePct;
     const totalCal = summary.totalCalories || 0;
     const allChipsCal = (summary.totalChoices || 12) * 45;
     const savedCal = Math.max(0, allChipsCal - totalCal);
+    const makhanaCount = (summary.snackCounts && summary.snackCounts.mom_makhana) || 0;
 
     let persona = {
       tag: 'SNACK RESULT',
-      name: 'Balanced Picker',
-      desc: `You caught Makhana ${makhanaPct}% of the time (${totalCal} kcal total).`,
+      name: `Congrats! You saved ${savedCal} kcal by choosing Makhana!`,
+      desc: `Your bowl totaled ${totalCal} kcal vs ${allChipsCal} kcal for all fried chips (${makhanaCount} Makhana caught).`,
     };
 
-    if (makhanaPct >= 65) {
-      persona = {
-        tag: 'SMART CATCHER',
-        name: 'Makhana Chooser',
-        desc: `You caught Makhana ${makhanaPct}% of the time — ${totalCal} kcal total (${savedCal} kcal lighter than all fried chips)!`,
-      };
-    } else if (chipsPct >= 60) {
+    if (savedCal === 0) {
       persona = {
         tag: 'CHIPS CATCHER',
-        name: 'Fried Chips Grabber',
-        desc: `Fried chips made up ${chipsPct}% of your bowl — ${totalCal} kcal total.`,
+        name: `${totalCal} kcal — All Fried Chips`,
+        desc: `Choosing Makhana instead would have saved ${allChipsCal - (summary.totalChoices || 12) * 20} kcal!`,
       };
     }
 
+    const fact = MAKHANA_FACTS[Math.floor(Math.random() * MAKHANA_FACTS.length)];
+
     return {
       persona,
+      savedCal,
       snackMatch: {
-        title: `Bowl Calorie Split: ${totalCal} kcal`,
-        why: `Makhana (20 kcal each) vs Deep Fried Chips (45 kcal each) — Makhana is stocked at our campus Amul Shop.`,
+        title: 'Did You Know? Makhana Fact',
+        why: fact,
       },
     };
   }

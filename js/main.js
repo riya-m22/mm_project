@@ -56,14 +56,14 @@
 
     function renderEndScreen(summary) {
       const s = summary || global.MomTelemetry.summarizeEvents([]);
-      const { persona, snackMatch } = global.MomSnacks.computePersonaAndSnackMatch(s);
+      const { persona, savedCal, snackMatch } = global.MomSnacks.computePersonaAndSnackMatch(s);
 
       document.getElementById('end-persona-tag').textContent = '1 QUICK QUESTION';
       document.getElementById('end-persona-name').textContent = persona.name;
       document.getElementById('end-persona-desc').textContent = persona.desc;
       document.getElementById('end-makhana-pct').textContent = `${s.makhanaSharePct}%`;
       document.getElementById('end-chips-pct').textContent = `${s.chipsSharePct}%`;
-      document.getElementById('end-calories').textContent = `${s.totalCalories || 0} kcal`;
+      document.getElementById('end-calories').textContent = `${savedCal || 0} kcal`;
 
       document.getElementById('end-flavor-match').textContent = snackMatch.title;
       document.getElementById('end-flavor-why').textContent = snackMatch.why;
