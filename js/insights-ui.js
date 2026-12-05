@@ -20,10 +20,10 @@
     if (summary.totalChoices === 0) return '';
     const sc = summary.snackCounts;
     return `
-      <strong>Binary Preference:</strong> Mom Makhana took <strong>${summary.makhanaSharePct}%</strong> (${sc.mom_makhana} picks) vs. Deep Fried Chips <strong>${summary.chipsSharePct}%</strong> (${sc.fried_chips} picks).<br /><br />
-      <strong>Shelf Visibility Effect (Round 1 Hidden → Round 2 Visible):</strong> When Chips dominated visibility in Round 1, Mom Makhana got <strong>${summary.wave1MakhanaPct}%</strong>. In Round 2, it moved to <strong>${summary.wave2MakhanaPct}%</strong> (${summary.waveConversionDelta >= 0 ? '+' : ''}${summary.waveConversionDelta} pts).<br /><br />
-      <strong>Amul Shop Gap:</strong> <strong>${summary.amulUnawarePct}%</strong> didn't know Mom Makhana is stocked at the Amul Shop; <strong>${summary.amulIntentPct}%</strong> said they'll check or pick it up.<br /><br />
-      <strong>Data Cleaning Log:</strong> ${summary.validCount} valid deliberate sessions • ${summary.spamCount} suspect spam sessions.
+      <strong>Catch Preference:</strong> Players caught <strong>Mom Makhana ${summary.makhanaSharePct}%</strong> of the time (${sc.mom_makhana}) vs. greasy <strong>Deep Fried Chips ${summary.chipsSharePct}%</strong> (${sc.fried_chips}).<br /><br />
+      <strong>Round 1 → Round 2 Shift:</strong> Round 1 Makhana share was <strong>${summary.wave1MakhanaPct}%</strong>; Round 2 moved to <strong>${summary.wave2MakhanaPct}%</strong> (${summary.waveConversionDelta >= 0 ? '+' : ''}${summary.waveConversionDelta} pts).<br /><br />
+      <strong>Amul Shop Visibility Gap:</strong> <strong>${summary.amulUnawarePct}%</strong> didn't know Mom Makhana is stocked at the Amul Shop; <strong>${summary.amulIntentPct}%</strong> pledged to check or pick it up.<br /><br />
+      <strong>Data Cleaning Log:</strong> ${summary.validCount} valid steered sessions • ${summary.spamCount} flagged as parked/inactive.
     `;
   }
 
@@ -35,7 +35,7 @@
       container.innerHTML = `
         <div class="empty-state">
           <p><strong>No A/B sessions recorded yet.</strong></p>
-          <p>Round 1 simulates Chips dominating the shelf for everyone. Round 2 tests <strong>Variant A (Equal Display)</strong> vs. <strong>Variant B (@ Amul Spotlight)</strong>.</p>
+          <p>Variant A tests neutral catching vs. Variant B <strong>@ Amul Spotlight</strong> in Round 2.</p>
         </div>
       `;
       return;
@@ -45,12 +45,12 @@
 
     container.innerHTML = `
       <div class="panel-card">
-        <h3>A/B Visibility Test: Equal Display (A) vs. @ Amul Spotlight (B)</h3>
+        <h3>A/B Test: Neutral Catch (A) vs. @ Amul Spotlight (B)</h3>
         <table class="ab-table">
           <thead>
             <tr>
               <th>Metric</th>
-              <th>Variant A (Equal Display)</th>
+              <th>Variant A (Neutral)</th>
               <th>Variant B (@ Amul Spotlight)</th>
             </tr>
           </thead>
@@ -61,12 +61,12 @@
               <td>${b.sessionCount} (${b.validCount} valid)</td>
             </tr>
             <tr>
-              <td><strong>Round 1 (Chips Dominant)</strong></td>
-              <td>${a.wave1MakhanaPct}% Makhana</td>
-              <td>${b.wave1MakhanaPct}% Makhana</td>
+              <td><strong>Round 1 Makhana Catch %</strong></td>
+              <td>${a.wave1MakhanaPct}%</td>
+              <td>${b.wave1MakhanaPct}%</td>
             </tr>
             <tr>
-              <td><strong>Round 2 (Visible / Spotlight)</strong></td>
+              <td><strong>Round 2 Makhana Catch %</strong></td>
               <td>${a.wave2MakhanaPct}% (${fmtDelta(a.waveConversionDelta)})</td>
               <td>${b.wave2MakhanaPct}% (${fmtDelta(b.waveConversionDelta)})</td>
             </tr>
@@ -79,8 +79,8 @@
         </table>
       </div>
       <div class="takeaway-box">
-        <strong>What this A/B Test Proves:</strong><br />
-        In Round 1, Chips sit big &amp; center while Mom Makhana is tucked small at the sides (simulating the Amul Shop shelf). In Round 2, <strong>Variant A</strong> makes both equal size, while <strong>Variant B</strong> highlights Mom Makhana with an <strong>@ AMUL</strong> spotlight. Compare Round 2 lift and Amul intent to measure the value of shelf visibility.
+        <strong>What this A/B Test Measures:</strong><br />
+        In Round 2, <strong>Variant A</strong> keeps neutral copy while <strong>Variant B</strong> highlights Mom Makhana with an <strong>@ AMUL</strong> tag and nudge. Compare Round 2 catch lift and Amul intent between the two groups.
       </div>
     `;
   }
@@ -95,7 +95,7 @@
       container.innerHTML = `
         <div class="empty-state">
           <p><strong>No real participant data recorded yet.</strong></p>
-          <p>Share the participant link to collect real Mom Makhana vs. Deep Fried Chips choices.</p>
+          <p>Share the participant link to collect real Mom Makhana vs. Deep Fried Chips catches.</p>
         </div>
       `;
       return;
@@ -108,8 +108,8 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Mom Makhana vs Chips</div>
-          <div class="kpi-val" style="color:#D97706;">${summary.makhanaSharePct}% <span style="font-size:0.95rem;color:#E11D48;">vs ${summary.chipsSharePct}%</span></div>
-          <div class="kpi-sub">${sc.mom_makhana} vs ${sc.fried_chips} picks (${summary.sessionCount} sessions)</div>
+          <div class="kpi-val" style="color:#D97706;">${summary.makhanaSharePct}% <span style="font-size:0.95rem;color:#57534E;">vs ${summary.chipsSharePct}%</span></div>
+          <div class="kpi-sub">${sc.mom_makhana} vs ${sc.fried_chips} catches (${summary.sessionCount} sessions)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Amul Visibility Gap</div>
@@ -117,29 +117,29 @@
           <div class="kpi-sub">${summary.amulIntentPct}% will check/pick @ Amul</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Visibility Lift (R1 → R2)</div>
+          <div class="kpi-label">Round 1 → 2 Lift</div>
           <div class="kpi-val" style="color:#EA580C;">${deltaSign}${summary.waveConversionDelta}%</div>
           <div class="kpi-sub">R1 ${summary.wave1MakhanaPct}% → R2 ${summary.wave2MakhanaPct}%</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Data Quality</div>
           <div class="kpi-val" style="color:#059669;">${summary.validCount}/${summary.sessionCount}</div>
-          <div class="kpi-sub">Valid deliberate • ${summary.spamCount} suspect spam</div>
+          <div class="kpi-sub">Valid steered • ${summary.spamCount} parked/inactive</div>
         </div>
       </div>
 
       <div class="insights-grid">
         <div class="panel-card">
-          <h3>Head-to-Head Choice</h3>
-          ${pctBar('Mom Makhana', summary.makhanaSharePct, '#F59E0B', sc.mom_makhana + ' picks')}
-          ${pctBar('Deep Fried Chips', summary.chipsSharePct, '#DC2626', sc.fried_chips + ' picks')}
+          <h3>Head-to-Head Catches</h3>
+          ${pctBar('Mom Makhana (Clean & Glowing)', summary.makhanaSharePct, '#F59E0B', sc.mom_makhana + ' catches')}
+          ${pctBar('Deep Fried Chips (Greasy & Ugly)', summary.chipsSharePct, '#57534E', sc.fried_chips + ' catches')}
         </div>
 
         <div class="panel-card">
-          <h3>Shelf Visibility &amp; Effort Signals</h3>
-          ${pctBar('Round 1 (Chips Dominant Shelf)', summary.wave1MakhanaPct, '#94A3B8')}
-          ${pctBar('Round 2 (Visible / @ Amul)', summary.wave2MakhanaPct, '#F59E0B')}
-          ${pctBar('Bank-Shots Used to Reach Makhana', summary.bankShotMakhanaPct, '#D97706')}
+          <h3>Round Progression &amp; Nudge Effect</h3>
+          ${pctBar('Round 1 (4 PM Break)', summary.wave1MakhanaPct, '#94A3B8')}
+          ${pctBar('Round 2 (Evening / @ Amul)', summary.wave2MakhanaPct, '#F59E0B')}
+          ${pctBar('Post-Nudge Makhana Catch %', summary.nudgeConversionPct, '#059669')}
         </div>
       </div>
 

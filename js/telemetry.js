@@ -89,10 +89,7 @@
         tier: event.tier,
         category: event.category,
         reactionMs: Math.round(event.reactionMs),
-        aimAngle: Number((event.aimAngle || -1.57).toFixed(3)),
-        heightRatio: Number(event.heightRatio.toFixed(3)),
-        usedBankShot: Boolean(event.usedBankShot),
-        easyJunkAvailable: Boolean(event.easyJunkAvailable),
+        basketX: Math.round(event.basketX || 220),
         makhanaAvailable: Boolean(event.makhanaAvailable),
         nudgeActive: Boolean(event.nudgeActive),
       });
@@ -100,11 +97,11 @@
 
     _computeQualityFlag(events) {
       if (!events || events.length < 5) return 'INCOMPLETE';
-      const fastCount = events.filter((e) => (e.reactionMs || 1000) < 420).length;
-      const angles = events.map((e) => e.aimAngle || -1.57);
-      const angleRange = Math.max(...angles) - Math.min(...angles);
-      if (fastCount / events.length >= 0.65 || angleRange < 0.06) {
-        return 'SUSPECT_SPAM';
+      const xs = events.map((e) => (e.basketX !== undefined ? e.basketX : 220));
+      const xRange = Math.max(...xs) - Math.min(...xs);
+      const hasBasketCoords = events.some((e) => e.basketX !== undefined);
+      if (hasBasketCoords && xRange < 24) {
+        return 'SUSPECT_PARKED';
       }
       return 'VALID';
     }
@@ -216,7 +213,9 @@
       ).length;
 
       const validCount = sessions.filter((s) => (s.qualityFlag || 'VALID') === 'VALID').length;
-      const spamCount = sessions.filter((s) => s.qualityFlag === 'SUSPECT_SPAM').length;
+      const spamCount = sessions.filter(
+        (s) => s.qualityFlag === 'SUSPECT_SPAM' || s.qualityFlag === 'SUSPECT_PARKED'
+      ).length;
 
       return this.summarizeEvents(allEvents, {
         sessionCount: sessions.length,
@@ -250,44 +249,40 @@
           spamCount: meta.spamCount || 0,
           makhanaSharePct: 0,
           chipsSharePct: 0,
-          avgReactionMakhanaMs: 0,
-          avgReactionChipsMs: 0,
           wave1MakhanaPct: 0,
           wave2MakhanaPct: 0,
           waveConversionDelta: 0,
-          bankShotMakhanaPct: 0,
+          nudgeConversionPct: 0,
           snackCounts: { mom_makhana: 0, fried_chips: 0 },
         };
       }
 
       const snackCounts = { mom_makhana: 0, fried_chips: 0 };
-      let makhanaReactSum = 0;
-      let chipsReactSum = 0;
-      let makhanaBankShots = 0;
-
       const waveStats = {
         1: { total: 0, makhana: 0 },
         2: { total: 0, makhana: 0 },
       };
+      let nudgeTotal = 0;
+      let nudgeMakhana = 0;
 
       for (const ev of binaryEvents) {
-        const rMs = Math.min(8000, Math.max(180, ev.reactionMs || 1200));
         const w = ev.wave === 1 ? 1 : 2;
         waveStats[w].total += 1;
 
         if (ev.snackId === 'mom_makhana') {
           snackCounts.mom_makhana += 1;
-          makhanaReactSum += rMs;
-          if (ev.usedBankShot) makhanaBankShots += 1;
           waveStats[w].makhana += 1;
         } else {
           snackCounts.fried_chips += 1;
-          chipsReactSum += rMs;
+        }
+
+        if (ev.nudgeActive) {
+          nudgeTotal += 1;
+          if (ev.snackId === 'mom_makhana') nudgeMakhana += 1;
         }
       }
 
       const pct = (num, den) => (den > 0 ? Math.round((num / den) * 100) : 0);
-
       const makhanaSharePct = pct(snackCounts.mom_makhana, total);
       const chipsSharePct = pct(snackCounts.fried_chips, total);
       const wave1MakhanaPct = pct(waveStats[1].makhana, waveStats[1].total);
@@ -306,12 +301,10 @@
         spamCount: meta.spamCount || 0,
         makhanaSharePct,
         chipsSharePct,
-        avgReactionMakhanaMs: snackCounts.mom_makhana ? Math.round(makhanaReactSum / snackCounts.mom_makhana) : 0,
-        avgReactionChipsMs: snackCounts.fried_chips ? Math.round(chipsReactSum / snackCounts.fried_chips) : 0,
         wave1MakhanaPct,
         wave2MakhanaPct,
         waveConversionDelta: wave2MakhanaPct - wave1MakhanaPct,
-        bankShotMakhanaPct: pct(makhanaBankShots, snackCounts.mom_makhana),
+        nudgeConversionPct: pct(nudgeMakhana, nudgeTotal),
         snackCounts,
       };
     }
@@ -345,9 +338,8 @@
         'wave',
         'snackId',
         'reactionMs',
-        'aimAngle',
-        'heightRatio',
-        'usedBankShot',
+        'basketX',
+        'nudgeActive',
       ];
       const rows = [headers.join(',')];
       for (const s of sessions) {
@@ -364,9 +356,8 @@
               ev.wave,
               ev.snackId,
               ev.reactionMs,
-              ev.aimAngle || '',
-              ev.heightRatio,
-              ev.usedBankShot,
+              ev.basketX || '',
+              ev.nudgeActive,
             ].join(',')
           );
         }

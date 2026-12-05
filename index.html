@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mom Makhana vs Deep Fried Chips</title>
+  <title>Mom Makhana — Catch Your Snack</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -18,7 +18,7 @@
           </svg>
         </div>
         <div>
-          <span class="brand-name">CAMPUS SNACK PICK</span>
+          <span class="brand-name">CATCH YOUR SNACK</span>
           <span class="brand-sub">Mom Makhana vs Deep Fried Chips</span>
         </div>
       </div>
@@ -31,8 +31,7 @@
     </header>
 
     <main class="stage-wrapper">
-      <!-- Non-scoring HUD (prevents arcade point-chasing bias) -->
-      <section class="hud-bar" aria-label="Pick progress">
+      <section class="hud-bar" aria-label="Catch progress">
         <div class="hud-stat">
           <span class="hud-label">MOMENT</span>
           <span id="hud-moment" class="hud-value" style="font-size:0.95rem;">4 PM Break</span>
@@ -42,10 +41,10 @@
           <div class="timer-track">
             <div id="hud-timer-fill" class="timer-fill"></div>
           </div>
-          <span id="hud-time-text" class="hud-subvalue">12 picks left</span>
+          <span id="hud-time-text" class="hud-subvalue">12 catches left</span>
         </div>
         <div class="hud-stat">
-          <span class="hud-label">PICKED</span>
+          <span class="hud-label">CAUGHT</span>
           <span id="hud-picked" class="hud-value streak-val">0/12</span>
         </div>
       </section>
@@ -57,9 +56,9 @@
         <!-- Start Overlay -->
         <div id="start-overlay" class="overlay-card">
           <div class="hero-pill">PGP 42 Student Study • ₹0</div>
-          <h1 class="overlay-title">Which Would You Grab?<br /><span>12 Quick Picks</span></h1>
+          <h1 class="overlay-title">Catch Your Snack<br /><span>12 Quick Catches</span></h1>
           <p class="overlay-desc">
-            No points, no score — just pop whichever snack you'd genuinely pick right now.
+            Slide the basket to catch the snack you want — dodge what you don't!
           </p>
 
           <div class="tier-legend">
@@ -68,7 +67,7 @@
               <span>Mom Makhana</span>
             </div>
             <div class="legend-item junk">
-              <span class="dot"></span>
+              <span class="dot" style="background:#57534E;"></span>
               <span>Deep Fried Chips</span>
             </div>
           </div>
@@ -84,9 +83,9 @@
           </div>
 
           <button id="start-btn" class="primary-btn">
-            Start (12 Picks)
+            Start Catching (12 Catches)
           </button>
-          <p class="controls-hint">Tap a snack or aim &amp; click to pick</p>
+          <p class="controls-hint">Drag finger, move mouse, or use ← → keys</p>
         </div>
 
         <!-- End Overlay: 1-Tap Amul Question Unlocks Result -->
@@ -108,7 +107,7 @@
           </div>
 
           <div id="result-reveal" class="result-reveal hidden">
-            <h2 class="persona-title" id="end-persona-name">Split Snacker</h2>
+            <h2 class="persona-title" id="end-persona-name">Mom Makhana Chooser</h2>
             <p class="persona-copy" id="end-persona-desc"></p>
 
             <div class="end-metrics-row" style="grid-template-columns:1fr 1fr;">
@@ -117,14 +116,14 @@
                 <span class="m-lbl">Mom Makhana</span>
               </div>
               <div class="end-metric">
-                <span class="m-val" id="end-chips-pct" style="color:#E11D48;">0%</span>
+                <span class="m-val" id="end-chips-pct" style="color:#57534E;">0%</span>
                 <span class="m-lbl">Deep Fried Chips</span>
               </div>
             </div>
 
             <div class="flavor-match-box">
               <div class="flavor-match-name" id="end-flavor-match">Mom Makhana is stocked at our campus Amul Shop</div>
-              <div class="flavor-match-why" id="end-flavor-why">It sits tucked away on the shelf — easy to miss unless you look for it.</div>
+              <div class="flavor-match-why" id="end-flavor-why">Light, clean, and right on campus — just tucked away on the shelf unless you look for it.</div>
             </div>
 
             <div class="end-actions">

@@ -43,7 +43,7 @@
         hudMoment.textContent = hud.moment;
         hudWaveLabel.textContent = `ROUND ${hud.wave}/2`;
         hudTimerFill.style.width = `${hud.progressPct}%`;
-        hudTimeText.textContent = `${hud.picksLeft} picks left`;
+        hudTimeText.textContent = `${hud.picksLeft} catches left`;
         hudPicked.textContent = `${hud.picksUsed}/${hud.maxPicks}`;
       },
       onNudge(message, isMakhanaGlow) {
