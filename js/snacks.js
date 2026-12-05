@@ -16,21 +16,98 @@
     },
   };
 
+  function makeSvgSprite(svgMarkup) {
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup.trim());
+    return img;
+  }
+
+  // Appetizing, fresh, airy popped Makhana illustration
+  const MAKHANA_SVG = makeSvgSprite(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+      <defs>
+        <radialGradient id="puffGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="65%" stop-color="#FEF3C7"/>
+          <stop offset="100%" stop-color="#F59E0B"/>
+        </radialGradient>
+        <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#34D399"/>
+          <stop offset="100%" stop-color="#059669"/>
+        </linearGradient>
+      </defs>
+      <!-- Fresh mint leaves behind puffs -->
+      <path d="M28 46 C14 28, 34 16, 48 34 C42 42, 34 46, 28 46 Z" fill="url(#leafGrad)" stroke="#065F46" stroke-width="2"/>
+      <path d="M92 44 C106 26, 86 14, 72 32 C78 40, 86 44, 92 44 Z" fill="url(#leafGrad)" stroke="#065F46" stroke-width="2"/>
+      <!-- Back left popped lotus puff -->
+      <path d="M38 34 C46 28, 56 32, 58 40 C62 46, 56 58, 46 60 C34 62, 26 52, 28 42 C30 36, 34 36, 38 34 Z" fill="url(#puffGrad)" stroke="#B45309" stroke-width="2.2"/>
+      <path d="M39 42 Q44 48 48 42" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
+      <!-- Back right popped lotus puff -->
+      <path d="M80 32 C88 28, 96 34, 94 44 C96 54, 86 62, 74 60 C64 58, 60 46, 66 38 C70 34, 74 34, 80 32 Z" fill="url(#puffGrad)" stroke="#B45309" stroke-width="2.2"/>
+      <path d="M74 42 Q79 48 84 42" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
+      <!-- Hero front popped makhana -->
+      <path d="M58 40 C70 36, 80 44, 80 56 C84 68, 72 78, 58 76 C44 78, 34 68, 38 56 C38 44, 48 40, 58 40 Z" fill="url(#puffGrad)" stroke="#92400E" stroke-width="2.5"/>
+      <path d="M50 55 Q58 63 66 55" fill="none" stroke="#92400E" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="52" cy="49" r="2" fill="#D97706"/>
+      <circle cx="65" cy="51" r="1.8" fill="#D97706"/>
+      <circle cx="58" cy="66" r="1.8" fill="#D97706"/>
+      <!-- Crisp sparkles -->
+      <path d="M22 68 L24 62 L26 68 L32 70 L26 72 L24 78 L22 72 L16 70 Z" fill="#FFFFFF"/>
+      <path d="M96 64 L98 59 L100 64 L105 66 L100 68 L98 73 L96 68 L91 66 Z" fill="#FFFFFF"/>
+    </svg>
+  `);
+
+  // Visibly ugly, soggy, greasy deep-fried chips illustration
+  const CHIPS_SVG = makeSvgSprite(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+      <defs>
+        <linearGradient id="oilChipGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#A16207"/>
+          <stop offset="55%" stop-color="#78350F"/>
+          <stop offset="100%" stop-color="#451A03"/>
+        </linearGradient>
+      </defs>
+      <!-- Rising green stink fumes -->
+      <path d="M36 28 Q31 20 37 13 T35 4" fill="none" stroke="#65A30D" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M60 24 Q65 16 59 9 T61 2" fill="none" stroke="#4D7C0F" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M84 28 Q89 20 83 13 T85 4" fill="none" stroke="#65A30D" stroke-width="2.8" stroke-linecap="round"/>
+      <!-- Buzzing flies -->
+      <circle cx="24" cy="24" r="2.6" fill="#1C1917"/>
+      <ellipse cx="21" cy="21" rx="3" ry="1.6" fill="#D6D3D1" transform="rotate(-30 21 21)"/>
+      <circle cx="96" cy="26" r="2.6" fill="#1C1917"/>
+      <ellipse cx="99" cy="23" rx="3" ry="1.6" fill="#D6D3D1" transform="rotate(30 99 23)"/>
+      <!-- Greasy puddle behind chips -->
+      <ellipse cx="60" cy="76" rx="36" ry="10" fill="#CA8A04" opacity="0.55"/>
+      <!-- Wilted, burnt, jagged fried chips -->
+      <path d="M26 52 C22 36, 46 32, 56 44 C64 52, 54 68, 38 66 C28 65, 28 58, 26 52 Z" fill="url(#oilChipGrad)" stroke="#292524" stroke-width="2.2" transform="rotate(-14 42 50)"/>
+      <path d="M62 42 C72 30, 96 36, 94 52 C92 66, 70 70, 60 58 C54 50, 58 46, 62 42 Z" fill="url(#oilChipGrad)" stroke="#292524" stroke-width="2.2" transform="rotate(16 76 50)"/>
+      <path d="M36 58 C42 46, 78 44, 84 58 C88 70, 68 78, 50 76 C36 74, 32 66, 36 58 Z" fill="#854D0E" stroke="#1C1917" stroke-width="2.4"/>
+      <!-- Dark burnt blisters & grease spots -->
+      <circle cx="48" cy="58" r="4.5" fill="#1C1917" opacity="0.72"/>
+      <circle cx="71" cy="61" r="5" fill="#1C1917" opacity="0.72"/>
+      <circle cx="60" cy="52" r="3.2" fill="#451A03" opacity="0.8"/>
+      <circle cx="40" cy="46" r="3" fill="#1C1917" opacity="0.65"/>
+      <!-- Thick dripping yellow-brown grease drops -->
+      <path d="M44 74 C44 82, 38 86, 44 88 C50 86, 44 82, 44 74 Z" fill="#EAB308" stroke="#854D0E" stroke-width="1.4"/>
+      <path d="M74 72 C74 81, 68 85, 74 87 C80 85, 74 81, 74 72 Z" fill="#EAB308" stroke="#854D0E" stroke-width="1.4"/>
+    </svg>
+  `);
+
   function drawBottomPill(ctx, r, text, bgColor, textColor) {
     ctx.save();
     ctx.fillStyle = bgColor;
     ctx.beginPath();
-    ctx.roundRect(-r * 0.84, r * 0.34, r * 1.68, r * 0.42, 6);
+    ctx.roundRect(-r * 0.86, r * 0.38, r * 1.72, r * 0.42, 7);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 1.2;
     ctx.stroke();
 
     ctx.fillStyle = textColor || '#FFFFFF';
     ctx.font = '900 8px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 0, r * 0.56);
+    ctx.fillText(text, 0, r * 0.6);
     ctx.restore();
   }
 
@@ -41,59 +118,22 @@
       shortName: 'Makhana',
       tier: 'hero_makhana',
       category: 'makhana',
-      bubbleBg: '#FCD34D',
-      bubbleGradTop: '#FFFBEB',
+      bubbleBg: '#FDE68A',
+      bubbleGradTop: '#FFFFFF',
       ringColor: '#D97706',
       glowColor: 'rgba(245, 158, 11, 0.58)',
-      draw(ctx, x, y, r, now) {
+      draw(ctx, x, y, r) {
         ctx.save();
         ctx.translate(x, y);
-
-        // Fresh sparkle dots around Mom Makhana
-        const t = (now || 0) * 0.004;
-        ctx.fillStyle = '#FFFBEB';
-        for (let i = 0; i < 3; i++) {
-          const a = t + i * 2.1;
-          const sx = Math.cos(a) * (r + 5);
-          const sy = Math.sin(a) * (r + 5);
-          ctx.beginPath();
-          ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Crisp "LIGHT" badge
-        ctx.fillStyle = '#78350F';
-        ctx.beginPath();
-        ctx.roundRect(-17, -r * 0.88, 34, 11, 5);
-        ctx.fill();
-        ctx.fillStyle = '#FEF3C7';
-        ctx.font = '900 7px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('LIGHT', 0, -r * 0.88 + 5.8);
-
-        // Bright, fluffy popped lotus seed puffs
-        const puffs = [
-          { px: -r * 0.25, py: -r * 0.08, pr: r * 0.27 },
-          { px: r * 0.25, py: -r * 0.08, pr: r * 0.26 },
-          { px: 0, py: r * 0.09, pr: r * 0.31 },
-        ];
-        for (const p of puffs) {
+        if (MAKHANA_SVG.complete && MAKHANA_SVG.naturalWidth > 0) {
+          const size = r * 1.85;
+          ctx.drawImage(MAKHANA_SVG, -size / 2, -size / 2 - r * 0.1, size, size);
+        } else {
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#B45309';
-          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.arc(p.px, p.py, p.pr, 0, Math.PI * 2);
+          ctx.arc(0, -4, r * 0.45, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
-
-          ctx.strokeStyle = '#D97706';
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.arc(p.px - p.pr * 0.15, p.py - p.pr * 0.1, p.pr * 0.42, 0.4, 2.3);
-          ctx.stroke();
         }
-
         drawBottomPill(ctx, r, 'MAKHANA', '#B45309', '#FFFFFF');
         ctx.restore();
       },
@@ -104,66 +144,23 @@
       shortName: 'Greasy Chips',
       tier: 'junk',
       category: 'chips',
-      // Deliberately murky, greasy, unappealing palette
-      bubbleBg: '#A89F91',
-      bubbleGradTop: '#D6CFC2',
-      ringColor: '#57534E',
-      glowColor: 'rgba(87, 83, 78, 0.25)',
-      draw(ctx, x, y, r, now) {
+      bubbleBg: '#8A8173',
+      bubbleGradTop: '#C2B9AA',
+      ringColor: '#44403C',
+      glowColor: 'rgba(87, 83, 78, 0.28)',
+      draw(ctx, x, y, r) {
         ctx.save();
-        ctx.translate(x, y - 2);
-
-        // Murky wavy grease/stink lines rising from top
-        const sway = Math.sin((now || 0) * 0.008) * 2;
-        ctx.strokeStyle = '#65A30D';
-        ctx.lineWidth = 1.6;
-        ctx.lineCap = 'round';
-        for (const ox of [-9, 0, 9]) {
+        ctx.translate(x, y);
+        if (CHIPS_SVG.complete && CHIPS_SVG.naturalWidth > 0) {
+          const size = r * 1.82;
+          ctx.drawImage(CHIPS_SVG, -size / 2, -size / 2 - r * 0.1, size, size);
+        } else {
+          ctx.fillStyle = '#78350F';
           ctx.beginPath();
-          ctx.moveTo(ox, -r * 0.46);
-          ctx.quadraticCurveTo(ox + sway, -r * 0.62, ox - sway, -r * 0.78);
-          ctx.stroke();
+          ctx.arc(0, -4, r * 0.42, 0, Math.PI * 2);
+          ctx.fill();
         }
-
-        // Crumpled, oily stained chip bag (tilted awkwardly)
-        ctx.save();
-        ctx.rotate(-0.14);
-        ctx.fillStyle = '#7C2D12';
-        ctx.strokeStyle = '#292524';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(-r * 0.38, -r * 0.42, r * 0.76, r * 0.74, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        // Dark grease splotches on bag
-        ctx.fillStyle = 'rgba(28, 25, 23, 0.42)';
-        ctx.beginPath();
-        ctx.arc(-6, -4, 6, 0, Math.PI * 2);
-        ctx.arc(7, 5, 5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Oily yellow-brown "OIL" warning circle
-        ctx.fillStyle = '#A16207';
-        ctx.beginPath();
-        ctx.arc(0, -2, r * 0.22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#FEF08A';
-        ctx.font = '900 7.5px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('OIL', 0, -2);
-        ctx.restore();
-
-        // Greasy oil drips at bottom of bag
-        ctx.fillStyle = '#CA8A04';
-        ctx.beginPath();
-        ctx.arc(-8, r * 0.28, 2.8, 0, Math.PI * 2);
-        ctx.arc(6, r * 0.31, 2.3, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.translate(0, 2);
-        drawBottomPill(ctx, r, 'FRIED OIL', '#44403C', '#E7E5E4');
+        drawBottomPill(ctx, r, 'GREASY CHIPS', '#292524', '#E7E5E4');
         ctx.restore();
       },
     },

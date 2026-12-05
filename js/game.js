@@ -99,14 +99,14 @@
       const chipsX = laneCenters[idxB];
       const baseVy = wave === 1 ? 155 : 185;
 
-      // Mom Makhana: glowing, clean, crisp
+      // Mom Makhana: glowing, clean, crisp, slightly larger target
       this.items.push({
         id: 'i_' + Date.now() + '_m_' + Math.random().toString(36).slice(2, 5),
         x: makhanaX,
         baseX: makhanaX,
         y: -26,
         vy: baseVy + Math.random() * 20,
-        r: wave === 2 && this.abVariant === 'B' ? 30 : 28,
+        r: wave === 2 && this.abVariant === 'B' ? 34 : 31,
         snack: byId.mom_makhana,
         phase: Math.random() * Math.PI * 2,
       });
@@ -118,7 +118,7 @@
         baseX: chipsX,
         y: -58,
         vy: baseVy + 18 + Math.random() * 22,
-        r: 28,
+        r: 30,
         snack: byId.fried_chips,
         phase: Math.random() * Math.PI * 2,
       });
@@ -486,20 +486,19 @@
       ctx.translate(this.basketX, BASKET_Y);
       ctx.rotate(wobble);
 
-      // Ground shadow
-      ctx.fillStyle = 'rgba(120, 53, 15, 0.16)';
+      ctx.fillStyle = 'rgba(120, 53, 15, 0.18)';
       ctx.beginPath();
-      ctx.ellipse(0, BASKET_H / 2 + 8, BASKET_W * 0.48, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, BASKET_H / 2 + 8, BASKET_W * 0.5, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Trapezoid basket body
       const topHalf = BASKET_W / 2;
       const botHalf = BASKET_W * 0.36;
       const halfH = BASKET_H / 2;
 
       const grad = ctx.createLinearGradient(0, -halfH, 0, halfH);
       grad.addColorStop(0, '#F59E0B');
-      grad.addColorStop(1, '#B45309');
+      grad.addColorStop(0.5, '#D97706');
+      grad.addColorStop(1, '#92400E');
 
       ctx.fillStyle = grad;
       ctx.strokeStyle = '#78350F';
@@ -513,21 +512,43 @@
       ctx.fill();
       ctx.stroke();
 
-      // Woven rim
-      ctx.fillStyle = '#FDE68A';
-      ctx.strokeStyle = '#78350F';
+      // Criss-cross woven rattan texture clipped to bowl body
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(254, 243, 199, 0.28)';
       ctx.lineWidth = 2;
+      for (let x = -topHalf - 16; x <= topHalf + 16; x += 12) {
+        ctx.beginPath();
+        ctx.moveTo(x, -halfH);
+        ctx.lineTo(x + 14, halfH);
+        ctx.moveTo(x + 14, -halfH);
+        ctx.lineTo(x, halfH);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Woven highlight rim
+      const rimGrad = ctx.createLinearGradient(0, -halfH - 6, 0, -halfH + 5);
+      rimGrad.addColorStop(0, '#FFFBEB');
+      rimGrad.addColorStop(1, '#FCD34D');
+      ctx.fillStyle = rimGrad;
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.roundRect(-topHalf - 4, -halfH - 5, BASKET_W + 8, 10, 5);
+      ctx.roundRect(-topHalf - 5, -halfH - 6, BASKET_W + 10, 11, 6);
       ctx.fill();
       ctx.stroke();
 
-      // Label inside basket
+      // Label badge
+      ctx.fillStyle = 'rgba(120, 53, 15, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(-30, -2, 60, 14, 5);
+      ctx.fill();
       ctx.fillStyle = '#FFFBEB';
-      ctx.font = '900 10px sans-serif';
+      ctx.font = '900 8px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('SNACK BOWL', 0, 4);
+      ctx.fillText('MY BOWL', 0, 5.5);
 
       ctx.restore();
     }
