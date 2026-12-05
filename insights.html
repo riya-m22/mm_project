@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mom Makhana — Researcher Insights Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="researcher-shell">
+    <header class="researcher-header">
+      <div class="brand-lockup">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <circle cx="18" cy="18" r="16" fill="#F59E0B" />
+            <circle cx="18" cy="18" r="12" fill="#FFFBEB" />
+            <ellipse cx="18" cy="18" rx="7" ry="6" fill="#FDE68A" stroke="#D97706" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">MOM MAKHANA — RESEARCHER LAB</span>
+          <span class="brand-sub">Private Campaign Psychology &amp; Proof Pack Dashboard</span>
+        </div>
+      </div>
+
+      <div class="share-link-card">
+        <span class="share-label">Participant Share Link (Game Only):</span>
+        <code id="participant-url-code">/</code>
+        <button id="copy-link-btn" class="mini-btn">Copy Link</button>
+      </div>
+    </header>
+
+    <div class="researcher-card">
+      <div class="modal-toolbar">
+        <div class="scope-tabs" role="tablist">
+          <button id="tab-cohort" class="tab-btn active" data-scope="cohort">All Real Sessions (<span id="cohort-count">0</span>)</button>
+          <button id="tab-ab" class="tab-btn" data-scope="ab">A/B Test</button>
+        </div>
+        <div class="toolbar-actions">
+          <select id="ab-mode-select" class="mini-select" title="Control A/B assignment for participants">
+            <option value="auto">A/B: Auto 50/50</option>
+            <option value="A">Force Variant A</option>
+            <option value="B">Force Variant B</option>
+          </select>
+          <button id="refresh-btn" class="mini-btn">Refresh</button>
+          <button id="export-csv-btn" class="mini-btn">Raw CSV (Proof Pack)</button>
+          <button id="export-json-btn" class="mini-btn">Raw JSON</button>
+          <button id="reset-data-btn" class="mini-btn danger">Clear Data</button>
+        </div>
+      </div>
+
+      <div id="insights-body" class="modal-body">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div id="session-log-section" class="session-log-section">
+        <!-- Recent session log table -->
+      </div>
+    </div>
+  </div>
+
+  <script src="js/snacks.js"></script>
+  <script src="js/telemetry.js"></script>
+  <script src="js/insights-ui.js"></script>
+  <script src="js/insights-page.js"></script>
+</body>
+</html>

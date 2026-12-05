@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mom Makhana — Snack Pick</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-lockup">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <circle cx="18" cy="18" r="16" fill="#F59E0B" />
+            <circle cx="18" cy="18" r="12" fill="#FFFBEB" />
+            <ellipse cx="18" cy="18" rx="7" ry="6" fill="#FDE68A" stroke="#D97706" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">MOM MAKHANA</span>
+          <span class="brand-sub">Campus Snack Pick</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="sound-toggle" class="icon-pill" title="Toggle Sound" aria-label="Toggle sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrapper">
+      <section class="hud-bar" aria-label="Game status">
+        <div class="hud-stat">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-stat hud-wave">
+          <span id="hud-wave-label" class="hud-label">ROUND 1/3</span>
+          <div class="timer-track">
+            <div id="hud-timer-fill" class="timer-fill"></div>
+          </div>
+          <span id="hud-time-text" class="hud-subvalue">15 picks left</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">STREAK</span>
+          <span id="hud-streak" class="hud-value streak-val">1x</span>
+        </div>
+      </section>
+
+      <div class="canvas-frame">
+        <canvas id="game-canvas" width="440" height="600"></canvas>
+        <div id="nudge-toast" class="nudge-toast hidden" aria-live="polite"></div>
+
+        <!-- Concise Start Overlay -->
+        <div id="start-overlay" class="overlay-card">
+          <div class="hero-pill">PGP 42 Student Study • ₹0</div>
+          <h1 class="overlay-title">Pick Your <span>15 Snacks</span></h1>
+          <p class="overlay-desc">
+            Aim and pop the snacks you'd actually pick on campus.
+          </p>
+
+          <div class="tier-legend">
+            <div class="legend-item hero">
+              <span class="dot"></span>
+              <span>Mom Makhana</span>
+            </div>
+            <div class="legend-item healthy">
+              <span class="dot"></span>
+              <span>Roasted Nuts</span>
+            </div>
+            <div class="legend-item moderate">
+              <span class="dot"></span>
+              <span>Fresh Fruit</span>
+            </div>
+            <div class="legend-item junk">
+              <span class="dot"></span>
+              <span>Chips &amp; Sweet</span>
+            </div>
+          </div>
+
+          <div class="consent-box">
+            <p class="consent-text">
+              Anonymous student project (not brand-sponsored). No personal details saved.
+            </p>
+            <div class="tag-row">
+              <label for="respondent-tag">Booth Tag (optional):</label>
+              <input id="respondent-tag" type="text" maxlength="16" placeholder="e.g. B-01" autocomplete="off" />
+            </div>
+          </div>
+
+          <button id="start-btn" class="primary-btn">
+            Start (15 Picks)
+          </button>
+          <p class="controls-hint">Tap or aim &amp; click to shoot</p>
+        </div>
+
+        <!-- Concise End Overlay -->
+        <div id="end-overlay" class="overlay-card hidden">
+          <div class="persona-badge" id="end-persona-tag">SNACK RESULT</div>
+          <h2 class="persona-title" id="end-persona-name">Smart Explorer</h2>
+          <p class="persona-copy" id="end-persona-desc"></p>
+
+          <div class="end-metrics-row">
+            <div class="end-metric">
+              <span class="m-val" id="end-score">0</span>
+              <span class="m-lbl">Score</span>
+            </div>
+            <div class="end-metric">
+              <span class="m-val" id="end-makhana-pct">0%</span>
+              <span class="m-lbl">Mom Makhana</span>
+            </div>
+            <div class="end-metric">
+              <span class="m-val" id="end-best-streak">0%</span>
+              <span class="m-lbl">Nuts &amp; Fruit</span>
+            </div>
+          </div>
+
+          <div class="flavor-match-box">
+            <div class="flavor-match-name" id="end-flavor-match">Find Mom Makhana at the Amul Shop</div>
+            <div class="flavor-match-why" id="end-flavor-why">Stocked on campus right next to regular snacks.</div>
+          </div>
+
+          <div class="pledge-box" id="pledge-box">
+            <div class="pledge-question">Did you know Mom Makhana is available at our campus Amul Shop?</div>
+            <div class="pledge-btns" id="pledge-btns">
+              <button type="button" class="pledge-btn yes" data-pledge="unaware_will_check">Didn't know — I'll check it!</button>
+              <button type="button" class="pledge-btn maybe" data-pledge="already_knew">Knew — I'll pick it</button>
+              <button type="button" class="pledge-btn no" data-pledge="not_interested">Prefer others</button>
+            </div>
+            <div class="token-result hidden" id="token-result">
+              <span>Tally Token:</span>
+              <code id="end-tally-token">MM-000</code>
+              <small>No purchase needed • Student study</small>
+            </div>
+          </div>
+
+          <div class="end-actions">
+            <button id="play-again-btn" class="primary-btn">Play Again</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/snacks.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/telemetry.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
