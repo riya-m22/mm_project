@@ -63,7 +63,7 @@
       this._spawnChoicePair();
 
       if (this.callbacks.onNudge) {
-        this.callbacks.onNudge('Slide basket to catch Mom Makhana & dodge greasy chips!', true);
+        this.callbacks.onNudge('Slide basket to catch Makhana & dodge greasy chips!', true);
       }
 
       this._notifyHud();
@@ -196,7 +196,7 @@
         this.lastWave = wave;
         const msg =
           this.abVariant === 'B'
-            ? 'Find Mom Makhana @ Amul Shop!'
+            ? 'Find Makhana @ Amul Shop!'
             : 'Round 2: 6 catches left!';
         if (this.callbacks.onNudge) {
           this.callbacks.onNudge(msg, this.abVariant === 'B');
@@ -287,7 +287,7 @@
         this.floatingTexts.push({
           x: this.basketX,
           y: BASKET_Y - 26,
-          text: 'Mom Makhana ✓',
+          text: 'Makhana ✓',
           color: '#B45309',
           life: 0.95,
           maxLife: 0.95,
@@ -308,8 +308,8 @@
         if (this.callbacks.onNudge) {
           const msg =
             this.abVariant === 'B'
-              ? 'Yuck — catch clean Mom Makhana (@ Amul Shop)!'
-              : 'Greasy chips! Catch clean Mom Makhana instead.';
+              ? 'Yuck — catch clean Makhana (@ Amul Shop)!'
+              : 'Greasy chips! Catch clean Makhana instead.';
           this.callbacks.onNudge(msg, false);
         }
       }

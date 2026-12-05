@@ -3,7 +3,7 @@
 
   const TIER_INFO = {
     hero_makhana: {
-      label: 'Mom Makhana',
+      label: 'Makhana',
       color: '#F59E0B',
       bg: '#FFFBEB',
       ring: '#D97706',
@@ -37,8 +37,8 @@
   const SNACKS = [
     {
       id: 'mom_makhana',
-      name: 'Mom Makhana',
-      shortName: 'Mom Makhana',
+      name: 'Makhana',
+      shortName: 'Makhana',
       tier: 'hero_makhana',
       category: 'makhana',
       bubbleBg: '#FCD34D',
@@ -61,16 +61,16 @@
           ctx.fill();
         }
 
-        // Crisp "MOM" badge
+        // Crisp "LIGHT" badge
         ctx.fillStyle = '#78350F';
         ctx.beginPath();
-        ctx.roundRect(-15, -r * 0.88, 30, 11, 5);
+        ctx.roundRect(-17, -r * 0.88, 34, 11, 5);
         ctx.fill();
         ctx.fillStyle = '#FEF3C7';
-        ctx.font = '900 7.5px sans-serif';
+        ctx.font = '900 7px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('MOM', 0, -r * 0.88 + 5.8);
+        ctx.fillText('LIGHT', 0, -r * 0.88 + 5.8);
 
         // Bright, fluffy popped lotus seed puffs
         const puffs = [
@@ -178,14 +178,14 @@
     let persona = {
       tag: 'SNACK RESULT',
       name: 'Balanced Picker',
-      desc: `You caught Mom Makhana ${makhanaPct}% of the time vs Deep Fried Chips (${chipsPct}%).`,
+      desc: `You caught Makhana ${makhanaPct}% of the time vs Deep Fried Chips (${chipsPct}%).`,
     };
 
     if (makhanaPct >= 65) {
       persona = {
         tag: 'SMART CATCHER',
-        name: 'Mom Makhana Chooser',
-        desc: `You dodged the greasy fried chips and caught Mom Makhana ${makhanaPct}% of the time!`,
+        name: 'Makhana Chooser',
+        desc: `You dodged the greasy fried chips and caught Makhana ${makhanaPct}% of the time!`,
       };
     } else if (chipsPct >= 60) {
       persona = {
@@ -198,7 +198,7 @@
     return {
       persona,
       snackMatch: {
-        title: 'Mom Makhana is stocked at our campus Amul Shop',
+        title: 'Makhana is stocked at our campus Amul Shop',
         why: 'Light, clean, and right on campus — just tucked away on the shelf unless you look for it.',
       },
     };

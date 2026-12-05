@@ -20,9 +20,9 @@
     if (summary.totalChoices === 0) return '';
     const sc = summary.snackCounts;
     return `
-      <strong>Catch Preference:</strong> Players caught <strong>Mom Makhana ${summary.makhanaSharePct}%</strong> of the time (${sc.mom_makhana}) vs. greasy <strong>Deep Fried Chips ${summary.chipsSharePct}%</strong> (${sc.fried_chips}).<br /><br />
+      <strong>Catch Preference:</strong> Players caught <strong>Makhana ${summary.makhanaSharePct}%</strong> of the time (${sc.mom_makhana}) vs. greasy <strong>Deep Fried Chips ${summary.chipsSharePct}%</strong> (${sc.fried_chips}).<br /><br />
       <strong>Round 1 → Round 2 Shift:</strong> Round 1 Makhana share was <strong>${summary.wave1MakhanaPct}%</strong>; Round 2 moved to <strong>${summary.wave2MakhanaPct}%</strong> (${summary.waveConversionDelta >= 0 ? '+' : ''}${summary.waveConversionDelta} pts).<br /><br />
-      <strong>Amul Shop Visibility Gap:</strong> <strong>${summary.amulUnawarePct}%</strong> didn't know Mom Makhana is stocked at the Amul Shop; <strong>${summary.amulIntentPct}%</strong> pledged to check or pick it up.<br /><br />
+      <strong>Amul Shop Visibility Gap:</strong> <strong>${summary.amulUnawarePct}%</strong> didn't know Makhana is stocked at the Amul Shop; <strong>${summary.amulIntentPct}%</strong> pledged to check or pick it up.<br /><br />
       <strong>Data Cleaning Log:</strong> ${summary.validCount} valid steered sessions • ${summary.spamCount} flagged as parked/inactive.
     `;
   }
@@ -80,7 +80,7 @@
       </div>
       <div class="takeaway-box">
         <strong>What this A/B Test Measures:</strong><br />
-        In Round 2, <strong>Variant A</strong> keeps neutral copy while <strong>Variant B</strong> highlights Mom Makhana with an <strong>@ AMUL</strong> tag and nudge. Compare Round 2 catch lift and Amul intent between the two groups.
+        In Round 2, <strong>Variant A</strong> keeps neutral copy while <strong>Variant B</strong> highlights Makhana with an <strong>@ AMUL</strong> tag and nudge. Compare Round 2 catch lift and Amul intent between the two groups.
       </div>
     `;
   }
@@ -95,7 +95,7 @@
       container.innerHTML = `
         <div class="empty-state">
           <p><strong>No real participant data recorded yet.</strong></p>
-          <p>Share the participant link to collect real Mom Makhana vs. Deep Fried Chips catches.</p>
+          <p>Share the participant link to collect real Makhana vs. Deep Fried Chips catches.</p>
         </div>
       `;
       return;
@@ -107,7 +107,7 @@
     container.innerHTML = `
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-label">Mom Makhana vs Chips</div>
+          <div class="kpi-label">Makhana vs Chips</div>
           <div class="kpi-val" style="color:#D97706;">${summary.makhanaSharePct}% <span style="font-size:0.95rem;color:#57534E;">vs ${summary.chipsSharePct}%</span></div>
           <div class="kpi-sub">${sc.mom_makhana} vs ${sc.fried_chips} catches (${summary.sessionCount} sessions)</div>
         </div>
@@ -131,7 +131,7 @@
       <div class="insights-grid">
         <div class="panel-card">
           <h3>Head-to-Head Catches</h3>
-          ${pctBar('Mom Makhana (Clean & Glowing)', summary.makhanaSharePct, '#F59E0B', sc.mom_makhana + ' catches')}
+          ${pctBar('Makhana (Clean & Glowing)', summary.makhanaSharePct, '#F59E0B', sc.mom_makhana + ' catches')}
           ${pctBar('Deep Fried Chips (Greasy & Ugly)', summary.chipsSharePct, '#57534E', sc.fried_chips + ' catches')}
         </div>
 
