@@ -41,6 +41,7 @@
     const game = new global.CrunchChoiceGame(canvas, {
       onHud(hud) {
         hudMoment.textContent = hud.moment;
+        hudMoment.classList.toggle('hud-moment-amul', hud.moment === '@ Amul Shop');
         hudWaveLabel.textContent = `ROUND ${hud.wave}/2`;
         hudTimerFill.style.width = `${hud.progressPct}%`;
         hudTimeText.textContent = `${hud.picksLeft} catches left`;

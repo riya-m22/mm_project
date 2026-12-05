@@ -196,7 +196,7 @@
         this.lastWave = wave;
         const msg =
           this.abVariant === 'B'
-            ? 'Find Makhana @ Amul Shop!'
+            ? '📍 Find Makhana @ Amul Shop!'
             : 'Round 2: 6 catches left!';
         if (this.callbacks.onNudge) {
           this.callbacks.onNudge(msg, this.abVariant === 'B');
@@ -459,14 +459,17 @@
       // Variant B visibility cue in Round 2
       if (wave === 2 && s.tier === 'hero_makhana' && this.abVariant === 'B') {
         ctx.fillStyle = '#1F1712';
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(it.x - 20, it.y - it.r - 6, 40, 12, 6);
+        ctx.roundRect(it.x - 31, it.y - it.r - 8, 62, 14, 7);
         ctx.fill();
+        ctx.stroke();
         ctx.fillStyle = '#FDE68A';
         ctx.font = '900 7.5px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('@ AMUL', it.x, it.y - it.r);
+        ctx.fillText('@ AMUL SHOP', it.x, it.y - it.r - 1);
       }
 
       ctx.restore();
