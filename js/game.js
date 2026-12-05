@@ -63,7 +63,7 @@
       this._spawnChoicePair();
 
       if (this.callbacks.onNudge) {
-        this.callbacks.onNudge('Slide basket to catch Makhana & dodge greasy chips!', true);
+        this.callbacks.onNudge('Slide basket to catch the snack you want!', false);
       }
 
       this._notifyHud();
@@ -299,19 +299,11 @@
         this.floatingTexts.push({
           x: this.basketX,
           y: BASKET_Y - 26,
-          text: 'Greasy Oil ✗',
+          text: 'Chips ✓',
           color: '#57534E',
           life: 0.95,
           maxLife: 0.95,
         });
-
-        if (this.callbacks.onNudge) {
-          const msg =
-            this.abVariant === 'B'
-              ? 'Yuck — catch clean Makhana (@ Amul Shop)!'
-              : 'Greasy chips! Catch clean Makhana instead.';
-          this.callbacks.onNudge(msg, false);
-        }
       }
 
       global.MomTelemetry.recordChoice({

@@ -9,7 +9,7 @@
       ring: '#D97706',
     },
     junk: {
-      label: 'Deep Fried Chips',
+      label: 'Chips',
       color: '#78716C',
       bg: '#E7E5E4',
       ring: '#57534E',
@@ -141,8 +141,8 @@
     },
     {
       id: 'fried_chips',
-      name: 'Deep Fried Chips',
-      shortName: 'Greasy Chips',
+      name: 'Chips',
+      shortName: 'Chips',
       tier: 'junk',
       category: 'chips',
       calories: 45,
@@ -162,7 +162,7 @@
           ctx.arc(0, -4, r * 0.42, 0, Math.PI * 2);
           ctx.fill();
         }
-        drawBottomPill(ctx, r, 'GREASY CHIPS', '#292524', '#E7E5E4');
+        drawBottomPill(ctx, r, 'CHIPS', '#292524', '#E7E5E4');
         ctx.restore();
       },
     },
@@ -170,10 +170,10 @@
 
   const SNACK_BY_ID = Object.fromEntries(SNACKS.map((s) => [s.id, s]));
 
-  const MAKHANA_FACTS = [
-    'Makhana (popped lotus seeds) is roasted, not deep-fried — giving you crisp crunch with ~55% fewer calories per bite than fried chips.',
+    const MAKHANA_FACTS = [
+    'Makhana (popped lotus seeds) is roasted, not deep-fried — giving you crisp crunch with ~55% fewer calories per bite than chips.',
     'Harvested from lotus pods and slow-popped like popcorn, Makhana delivers an airy crunch without heavy oil — and it is right at our campus Amul Shop!',
-    'A bowl of roasted Makhana has less than half the calories of deep-fried chips while keeping your afternoon snack light and crisp.',
+    'A bowl of roasted Makhana has less than half the calories of fried chips while keeping your afternoon snack light and crisp.',
   ];
 
   function computePersonaAndSnackMatch(summary) {
@@ -186,14 +186,14 @@
     let persona = {
       tag: 'SNACK RESULT',
       name: `Congrats! You saved ${savedCal} kcal by choosing Makhana!`,
-      desc: `Your bowl totaled ${totalCal} kcal vs ${allChipsCal} kcal for all fried chips (${makhanaCount} Makhana caught).`,
+      desc: `Your bowl totaled ${totalCal} kcal vs ${allChipsCal} kcal for a full bowl of chips (${makhanaCount} Makhana caught).`,
     };
 
     if (savedCal === 0) {
       persona = {
         tag: 'CHIPS CATCHER',
-        name: `${totalCal} kcal — All Fried Chips`,
-        desc: `Choosing Makhana instead would have saved ${allChipsCal - (summary.totalChoices || 12) * 20} kcal!`,
+        name: `${totalCal} kcal — Full Bowl of Chips`,
+        desc: `A pure Makhana bowl is just ${(summary.totalChoices || 12) * 20} kcal!`,
       };
     }
 

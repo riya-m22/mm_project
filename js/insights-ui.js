@@ -20,7 +20,7 @@
     if (summary.totalChoices === 0) return '';
     const sc = summary.snackCounts;
     return `
-      <strong>Catch Preference:</strong> Players caught <strong>Makhana ${summary.makhanaSharePct}%</strong> of the time (${sc.mom_makhana}) vs. greasy <strong>Deep Fried Chips ${summary.chipsSharePct}%</strong> (${sc.fried_chips}), averaging <strong>${summary.avgCaloriesPerSession || 0} kcal</strong> per session.<br /><br />
+      <strong>Catch Preference:</strong> Players caught <strong>Makhana ${summary.makhanaSharePct}%</strong> of the time (${sc.mom_makhana}) vs. <strong>Chips ${summary.chipsSharePct}%</strong> (${sc.fried_chips}), averaging <strong>${summary.avgCaloriesPerSession || 0} kcal</strong> per session.<br /><br />
       <strong>Round 1 → Round 2 Shift:</strong> Round 1 Makhana share was <strong>${summary.wave1MakhanaPct}%</strong>; Round 2 moved to <strong>${summary.wave2MakhanaPct}%</strong> (${summary.waveConversionDelta >= 0 ? '+' : ''}${summary.waveConversionDelta} pts).<br /><br />
       <strong>Amul Shop Visibility Gap:</strong> <strong>${summary.amulUnawarePct}%</strong> didn't know Makhana is stocked at the Amul Shop; <strong>${summary.amulIntentPct}%</strong> pledged to check or pick it up.<br /><br />
       <strong>Data Cleaning Log:</strong> ${summary.validCount} valid steered sessions • ${summary.spamCount} flagged as parked/inactive.
@@ -95,7 +95,7 @@
       container.innerHTML = `
         <div class="empty-state">
           <p><strong>No real participant data recorded yet.</strong></p>
-          <p>Share the participant link to collect real Makhana vs. Deep Fried Chips catches.</p>
+          <p>Share the participant link to collect real Makhana vs. Chips catches.</p>
         </div>
       `;
       return;
@@ -132,7 +132,7 @@
         <div class="panel-card">
           <h3>Head-to-Head Catches</h3>
           ${pctBar('Makhana (Clean & Glowing)', summary.makhanaSharePct, '#F59E0B', sc.mom_makhana + ' catches')}
-          ${pctBar('Deep Fried Chips (Greasy & Ugly)', summary.chipsSharePct, '#57534E', sc.fried_chips + ' catches')}
+          ${pctBar('Chips', summary.chipsSharePct, '#57534E', sc.fried_chips + ' catches')}
         </div>
 
         <div class="panel-card">
