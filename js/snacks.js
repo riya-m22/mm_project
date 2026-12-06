@@ -95,30 +95,57 @@
   ];
 
   function computePersonaAndSnackMatch(summary) {
+    const totalChoices = summary.totalChoices || 12;
+    const makhanaPct = summary.makhanaSharePct || 0;
     const totalCal = summary.totalCalories || 0;
-    const allChipsCal = (summary.totalChoices || 12) * 45;
+    const allChipsCal = totalChoices * 45;
+    const allMakhanaCal = totalChoices * 20;
     const savedCal = Math.max(0, allChipsCal - totalCal);
+    const extraOverMakhana = Math.max(0, totalCal - allMakhanaCal);
     const makhanaCount = (summary.snackCounts && summary.snackCounts.mom_makhana) || 0;
+    const chipsCount = (summary.snackCounts && summary.snackCounts.fried_chips) || 0;
 
-    let persona = {
-      tag: 'SNACK RESULT',
-      name: `Congrats! You saved ${savedCal} kcal by choosing Makhana!`,
-      desc: `Your bowl totaled ${totalCal} kcal vs ${allChipsCal} kcal for a full bowl of chips (${makhanaCount} Makhana caught).`,
-    };
+    let persona;
+    let metricValue;
+    let metricLabel;
+    let metricColor;
 
-    if (savedCal === 0) {
+    if (makhanaPct >= 50) {
       persona = {
-        tag: 'CHIPS CATCHER',
-        name: `${totalCal} kcal — Full Bowl of Chips`,
-        desc: `A pure Makhana bowl is just ${(summary.totalChoices || 12) * 20} kcal!`,
+        tag: 'SMART CATCHER',
+        name: `Congrats! You saved ${savedCal} kcal by choosing Makhana!`,
+        desc: `Your bowl totaled ${totalCal} kcal vs ${allChipsCal} kcal for a full bowl of chips (${makhanaCount} Makhana caught).`,
       };
+      metricValue = `${savedCal} kcal`;
+      metricLabel = 'Calories Saved';
+      metricColor = '#059669';
+    } else if (makhanaCount > 0) {
+      persona = {
+        tag: 'MOSTLY CHIPS',
+        name: `Whoa — ${totalCal} kcal from mostly Chips!`,
+        desc: `You caught ${chipsCount} Chips vs only ${makhanaCount} Makhana (+${extraOverMakhana} kcal heavier than an all-Makhana bowl).`,
+      };
+      metricValue = `${totalCal} kcal`;
+      metricLabel = 'Total Calories';
+      metricColor = '#E11D48';
+    } else {
+      persona = {
+        tag: 'ALL CHIPS',
+        name: `${totalCal} kcal — All Chips!`,
+        desc: `An all-Makhana bowl is just ${allMakhanaCal} kcal (${allChipsCal - allMakhanaCal} kcal lighter)!`,
+      };
+      metricValue = `${totalCal} kcal`;
+      metricLabel = 'Total Calories';
+      metricColor = '#E11D48';
     }
 
     const fact = MAKHANA_FACTS[Math.floor(Math.random() * MAKHANA_FACTS.length)];
 
     return {
       persona,
-      savedCal,
+      metricValue,
+      metricLabel,
+      metricColor,
       snackMatch: {
         title: 'Did You Know? Makhana Fact',
         why: fact,
